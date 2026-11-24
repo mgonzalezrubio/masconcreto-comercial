@@ -1,6 +1,6 @@
 # Modelo de dominio de la solución
 
-Este modelo es la base de las tablas en Supabase (`supabase/migrations/20261124203000_esquema_inicial.sql`). A diferencia del modelo del proceso actual:
+Este modelo es la base de las tablas en Supabase (`supabase/migrations/`). A diferencia del modelo del proceso actual:
 
 - desaparecen **Hoja de cálculo** y **Conversación**;
 - **Disponibilidad** pasa a ser el atributo *estado* del apartamento;
@@ -12,6 +12,7 @@ erDiagram
     PERFIL ||--o{ REUNION : "tiene en su agenda"
     PERFIL ||--o{ COTIZACION : "elabora"
     PROYECTO ||--o{ APARTAMENTO : "tiene"
+    TIPO_APARTAMENTO ||--o{ APARTAMENTO : "clasifica"
     PROYECTO ||--o{ BROCHURE : "publica"
     CLIENTE ||--o{ ETAPA_CLIENTE : "registra cambios"
     CLIENTE ||--o{ REUNION : "asiste a"
@@ -36,12 +37,26 @@ erDiagram
         text direccion
         text constructora
         date fecha_entrega
-        numeric pct_cuota_inicial
         numeric separacion_minima
+        numeric pct_max_descuento
+        numeric pct_max_financiacion
         int dias_seguimiento
+    }
+    TIPO_APARTAMENTO {
+        text codigo PK "A2, A38, C910…"
+        text letra "A | B | C"
+        int piso_desde
+        int piso_hasta
+        numeric area_m2
+        numeric precio_base
+        numeric prima_por_piso
+        bool precio_estimado
+        text ficha_ruta
     }
     APARTAMENTO {
         uuid id PK
+        text tipo_codigo FK
+        numeric prima_altura
         text numero
         int piso
         text tipo
@@ -89,7 +104,12 @@ erDiagram
         int numero "consecutivo"
         int version
         date fecha
-        numeric precio
+        numeric valor_base
+        numeric prima_altura
+        numeric descuento
+        numeric precio "valor neto"
+        bool financia
+        numeric pct_financiar
         numeric separacion
         numeric pct_cuota_inicial
         numeric cuota_inicial
@@ -142,4 +162,4 @@ erDiagram
 | Hoja de cálculo + Disponibilidad | `APARTAMENTO.estado` dentro de un inventario único. |
 | Cotización + Plan de pagos | `COTIZACION` con el plan de pagos calculado, versiones y foto (*snapshot*) de los datos usados. |
 | Render | Se siguen compartiendo durante la reunión; no se gestionan en la aplicación. |
-| — | Nuevos: `CORREO` (constancia de envíos), `SEGUIMIENTO`, `CAMBIO_ESTADO_APTO`. |
+| — | Nuevos: `TIPO_APARTAMENTO` (tipologías, precio base, prima por piso y ficha), `CORREO` (constancia de envíos), `SEGUIMIENTO`, `CAMBIO_ESTADO_APTO`. |

@@ -66,27 +66,44 @@ function crear(cot) {
     ['Dir. residencia', C.dir_residencia ?? '—', 'Dir. oficina', C.dir_oficina || '—'],
   ]);
 
-  titulo('Plan de pagos');
+  // Precio y forma de pago — mismo formato de la constructora
+  titulo('Precio y forma de pago');
   const n = cot.meses;
+  const gris = [220, 217, 210];
+  const negrita = { fontStyle: 'bold' };
+  doc.autoTable({
+    startY: y, margin: { left: M, right: M }, theme: 'grid',
+    styles: { fontSize: 9.5, cellPadding: 2.6, textColor: TINTA, lineColor: [27, 25, 36], lineWidth: 0.25 },
+    columnStyles: { 0: { cellWidth: 36 }, 1: { halign: 'right', cellWidth: 53 }, 2: { cellWidth: 38 }, 3: { halign: 'right' } },
+    head: [[{ content: 'PRECIO Y FORMA DE PAGO', colSpan: 4, styles: { halign: 'center', fillColor: gris, textColor: TINTA, fontStyle: 'bold' } }]],
+    body: [
+      [{ content: 'Valor:', styles: negrita }, dinero(cot.valor_base), '¿Va a financiar?', { content: cot.financia ? 'SÍ' : 'NO', styles: { ...negrita, halign: 'center', fillColor: gris } }],
+      ['Prima de altura:', dinero(cot.prima_altura), '% a financiar:', cot.financia ? `${numero(cot.pct_financiar)} %  ·  ${dinero(cot.saldo)}` : '—'],
+      ['Descuento:', dinero(cot.descuento), { content: 'CUOTA INICIAL', styles: negrita }, { content: `${numero(cot.pct_cuota_inicial)} %  ·  ${dinero(cot.cuota_inicial)}`, styles: negrita }],
+      [{ content: 'Valor neto:', styles: negrita }, { content: dinero(cot.precio), styles: negrita }, 'Financia con:', cot.financia ? (FORMAS_PAGO[cot.forma_pago_saldo] ?? cot.forma_pago_saldo) : 'Recursos propios'],
+    ],
+  });
+  y = doc.lastAutoTable.finalY + 5;
   doc.autoTable({
     startY: y, margin: { left: M, right: M }, theme: 'striped',
     headStyles: { fillColor: VIOLETA, fontSize: 9.5 },
     styles: { fontSize: 9.5, cellPadding: 2.4, textColor: TINTA },
     alternateRowStyles: { fillColor: [247, 245, 252] },
     columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right', fontStyle: 'bold' } },
-    head: [['Concepto', 'Detalle', 'Valor']],
+    head: [['Plan de pagos', 'Detalle', 'Valor']],
     body: [
       ['Separación', 'Al firmar la separación', dinero(cot.separacion)],
-      [`Cuotas mensuales`, n > 1 ? `${n - 1} cuotas de ${dinero(cot.cuota_mensual)} + 1 de ${dinero(cot.ultima_cuota)}` : '1 cuota', dinero(cot.cuota_inicial - cot.separacion)],
-      [{ content: `Cuota inicial (${numero(cot.pct_cuota_inicial)} %)`, styles: { fontStyle: 'bold' } }, 'Separación + cuotas mensuales', dinero(cot.cuota_inicial)],
-      ['Saldo final', FORMAS_PAGO[cot.forma_pago_saldo] ?? cot.forma_pago_saldo, dinero(cot.saldo)],
+      ['Cuotas mensuales', n > 1 ? `${n - 1} cuotas de ${dinero(cot.cuota_mensual)} + 1 de ${dinero(cot.ultima_cuota)}` : '1 cuota', dinero(cot.cuota_inicial - cot.separacion)],
+      [{ content: `Cuota inicial (${numero(cot.pct_cuota_inicial)} %)`, styles: negrita }, 'Separación + cuotas mensuales', dinero(cot.cuota_inicial)],
+      ['Saldo a la entrega', cot.financia ? `${FORMAS_PAGO[cot.forma_pago_saldo] ?? ''} (${numero(cot.pct_financiar)} %)` : 'Sin saldo: se paga todo con la cuota inicial', dinero(cot.saldo)],
     ],
-    foot: [['Precio total del apartamento', '', dinero(cot.precio)]],
+    foot: [['Valor neto del apartamento', '', dinero(cot.precio)]],
     footStyles: { fillColor: TINTA, textColor: 255, fontSize: 10.5, halign: 'right' },
   });
   y = doc.lastAutoTable.finalY + 8;
 
-  // Cronograma de cuotas
+  // Cronograma de cuotas (en hoja nueva si no cabe el título con algunas filas)
+  if (y > 240) { doc.addPage(); y = 20; }
   titulo('Cronograma de la cuota inicial');
   const base = new Date(cot.fecha + 'T12:00:00');
   const filas = [['0', fecha(base), 'Separación', dinero(cot.separacion)]];
@@ -110,7 +127,8 @@ function crear(cot) {
     doc.setDrawColor(...LINEA); doc.line(M, 280, W - M, 280);
     doc.setFontSize(7.8); doc.setTextColor(...GRIS); doc.setFont('helvetica', 'normal');
     doc.text('Esta cotización no separa ni reserva el apartamento. Precio y disponibilidad sujetos a confirmación al momento de la separación.', M, 285);
-    doc.text(`Asesor: ${s.asesor?.nombre ?? '—'}${s.asesor?.correo ? ' · ' + s.asesor.correo : ''}  ·  ${P.sala_ventas ?? ''}`.slice(0, 150), M, 289);
+    const pie = `Asesor: ${s.asesor?.nombre ?? '—'}${s.asesor?.correo ? ' · ' + s.asesor.correo : ''}${P.telefono ? '  ·  Sala de ventas ' + P.telefono : ''}`;
+    doc.text(doc.splitTextToSize(pie, W - 2 * M - 26)[0], M, 289);
     doc.text(`Página ${i} de ${paginas}`, W - M, 289, { align: 'right' });
   }
   return doc;

@@ -74,6 +74,9 @@ Abre <http://localhost:5500>.
 ├── .gitignore
 ├── scripts/
 │   └── configurar.mjs           ← .env → app/js/config.js
+├── recursos/                    ← material oficial de la constructora
+│   ├── brochure-agata-living.pdf      brochure (versión vigente en la app)
+│   └── fichas/apto-tipo-a.pdf, apto-tipo-c.pdf   fichas por tipología
 │
 ├── docs/                        ← ANÁLISIS Y DISEÑO
 │   ├── 01-reglas-de-negocio.md       RN001–RN024
@@ -85,7 +88,8 @@ Abre <http://localhost:5500>.
 │
 ├── supabase/                    ← BACKEND
 │   ├── migrations/
-│   │   └── 20261124203000_esquema_inicial.sql   tablas, reglas, RLS, datos base
+│   │   ├── 20261124203000_esquema_inicial.sql           tablas, reglas, RLS
+│   │   └── 20261124233000_inventario_real_y_forma_de_pago.sql   25 aptos reales, prima de altura, descuento, financiación
 │   ├── seed/
 │   │   └── demo-data.sql        datos de demostración (opcional)
 │   └── functions/
@@ -161,7 +165,12 @@ Abre <http://localhost:5500>.
 
 ## 5. Base de datos y migraciones
 
-El esquema completo está en `supabase/migrations/`. Cada archivo es un cambio, se aplica **una sola vez** y en orden de fecha. La migración inicial **ya está aplicada** en el proyecto compartido.
+El esquema completo está en `supabase/migrations/`. Cada archivo es un cambio, se aplica **una sola vez** y en orden de fecha. Las dos migraciones **ya están aplicadas** en el proyecto compartido:
+
+| Migración | Qué hace |
+|---|---|
+| `20261124203000_esquema_inicial.sql` | Tablas, reglas de negocio, seguridad por rol (RLS) y proyecto |
+| `20261124233000_inventario_real_y_forma_de_pago.sql` | Inventario real del brochure (8 tipologías, 25 apartamentos, pisos 2–10), prima de altura, descuento con tope y financiación hasta 70 % |
 
 ### Hacer un cambio en la base de datos
 
@@ -210,16 +219,28 @@ Solo lo hace quien tenga acceso al proyecto en Supabase. Para pedirlo: Supabase 
 Por ejemplo, para tener uno propio de pruebas:
 
 1. Crea el proyecto en <https://supabase.com> y copia la URL y la anon key en tu `.env`.
-2. Aplica la migración: pega `supabase/migrations/20261124203000_esquema_inicial.sql` en el SQL Editor y dale Run, o usa `npx supabase db push`.
+2. Aplica las migraciones **en orden**: pega cada archivo de `supabase/migrations/` en el SQL Editor y dale Run, o usa `npx supabase db push`.
 3. En Authentication → Users → Add user, crea el primer usuario con *Auto Confirm*. Queda como director.
-4. Opcional: carga los datos de demostración desde `supabase/seed/demo-data.sql`.
-5. Copia `supabase/functions/.env.example` como `supabase/functions/.env`, llénalo y súbelo:
+4. Sube los PDFs de `recursos/` al bucket público `brochures` (Storage), con las mismas rutas que usa la base de datos:
+
+   ```powershell
+   npx supabase storage cp recursos/fichas/apto-tipo-a.pdf ss:///brochures/fichas/apto-tipo-a.pdf --content-type application/pdf --remote=TU-REF --experimental --yes
+   ```
+
+   ```powershell
+   npx supabase storage cp recursos/fichas/apto-tipo-c.pdf ss:///brochures/fichas/apto-tipo-c.pdf --content-type application/pdf --remote=TU-REF --experimental --yes
+   ```
+
+   Para el brochure, usa *Brochure → Cargar nueva versión* en la app (como director).
+
+5. Opcional: carga los datos de demostración desde `supabase/seed/demo-data.sql`.
+6. Copia `supabase/functions/.env.example` como `supabase/functions/.env`, llénalo y súbelo:
 
    ```powershell
    npx supabase secrets set --env-file supabase/functions/.env --remote=TU-REF --yes
    ```
 
-6. Despliega las funciones:
+7. Despliega las funciones:
 
    ```powershell
    npx supabase functions deploy enviar-correo --remote=TU-REF --use-api --yes
@@ -229,7 +250,7 @@ Por ejemplo, para tener uno propio de pruebas:
    npx supabase functions deploy gestionar-usuarios --remote=TU-REF --use-api --yes
    ```
 
-7. Desactiva *Allow new users to sign up* (Authentication → Sign In / Providers).
+8. Desactiva *Allow new users to sign up* (Authentication → Sign In / Providers).
 
 ---
 
@@ -274,7 +295,7 @@ Después, en GitHub, abre un **Pull Request** hacia `main` para que alguien del 
 
 | Documento | Contenido |
 |---|---|
-| [docs/01-reglas-de-negocio.md](docs/01-reglas-de-negocio.md) | Reglas RN001–RN024 |
+| [docs/01-reglas-de-negocio.md](docs/01-reglas-de-negocio.md) | Reglas RN001–RN028 (prima de altura, descuento y financiación: RN025–RN027) |
 | [docs/02-historias-y-criterios.md](docs/02-historias-y-criterios.md) | Backlog, criterios del sprint 1, resolución del choque HU05/HU03 |
 | [docs/03-modelo-verbal-solucion.md](docs/03-modelo-verbal-solucion.md) | Modelo verbal de la solución |
 | [docs/04-modelo-dominio-solucion.md](docs/04-modelo-dominio-solucion.md) | Modelo de dominio |
@@ -300,11 +321,11 @@ Después, en GitHub, abre un **Pull Request** hacia `main` para que alguien del 
 | HU | Dónde se ve | Garantía en la base de datos |
 |---|---|---|
 | HU01 | Clientes → *Registrar cliente*; ficha → *Contacto* | Teléfono único; nombre y teléfono obligatorios |
-| HU02 | Inventario (asesor: solo disponibles, filtros en vivo) | — |
+| HU02 | Inventario (asesor: solo disponibles, filtros por tipo, habitaciones, área y valor; botón *Ficha* en tipos A y C) | — |
 | HU03 | Inventario (director): fachada → clic en la unidad | RLS: solo el director; el cliente pasa a *Separó* |
 | HU04 | Cotizador, paso 1; ficha → *Datos del comprador* | `generar_cotizacion` exige identificación y residencia |
 | HU05 | Cotizador → *Generar*; PDF | Consecutivo; valida disponibilidad; no toca el inventario |
-| HU06 | Cotizador, paso 3 y resumen en vivo | `plan_cuadra` y validaciones RN021 |
+| HU06 | Cotizador, paso 3: formato *Precio y forma de pago* (valor, prima de altura, descuento, valor neto, ¿va a financiar?, % a financiar, cuota inicial) | `plan_cuadra`, `valor_neto_cuadra` y validaciones RN021, RN025–RN027 |
 | HU07 | Ficha o Cotizaciones → *Modificar* | Versión + 1 con el mismo número |
 | HU08 | *Enviar al cliente* (PDF adjunto) | Registro en `correos` y `enviada_en` |
 | HU09 | Agenda semanal / *Agendar* | `reunion_sin_cruces` y horario hábil |

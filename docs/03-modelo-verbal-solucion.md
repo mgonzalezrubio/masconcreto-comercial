@@ -52,9 +52,17 @@ La Dirección comercial usa la misma aplicación para mantener el inventario y e
 
 Un día antes, el sistema envía el recordatorio con el enlace de Google Meet o la dirección de la sala de ventas.
 
-**Reunión.** Llegada la fecha, el cliente se une por Google Meet o asiste a la oficina. El asesor comparte los renders y resuelve las dudas. Después consulta en la aplicación los apartamentos disponibles, filtrando según lo que busca el cliente, y el cliente selecciona uno.
+**Reunión.** Llegada la fecha, el cliente se une por Google Meet o asiste a la oficina. El asesor comparte los renders y resuelve las dudas. Después consulta en la aplicación los apartamentos disponibles (tipos A, B y C, pisos 2 al 10), filtrando según lo que busca el cliente; si la tipología tiene ficha oficial, se la muestra o comparte. El cliente selecciona uno.
 
-**Cotización.** El asesor completa los datos del comprador que faltan (identificación y direcciones), que quedan guardados para el futuro, y define la forma de pago. El sistema calcula el plan de pagos en tiempo real y, al generar:
+**Cotización.** El asesor completa los datos del comprador que faltan (identificación y direcciones), que quedan guardados para el futuro, y diligencia el formato **Precio y forma de pago**:
+
+- el sistema toma el **valor** de la tipología y le suma la **prima de altura** del piso;
+- el asesor puede aplicar un **descuento** hasta el tope autorizado (3 % por defecto); los descuentos mayores solo los aplica la Dirección comercial;
+- con eso se obtiene el **valor neto**;
+- el asesor indica si el cliente **va a financiar** y qué **% a financiar** (máximo 70 %) y con qué entidad; si no financia, la cuota inicial es el 100 % del valor neto;
+- define la separación y el número de cuotas mensuales para completar la cuota inicial.
+
+El sistema calcula todo en tiempo real y, al generar:
 
 1. verifica que el apartamento siga disponible; si no lo está, el asesor vuelve a consultar los disponibles;
 2. asigna el número consecutivo y la fecha;
@@ -78,8 +86,8 @@ Un día antes, el sistema envía el recordatorio con el enlace de Google Meet o 
 
 Para empezar a funcionar, la aplicación debe alimentarse con:
 
-- los datos del proyecto Ágata Living (dirección, constructora, fecha de entrega);
-- el inventario actual de apartamentos con precio y estado;
-- el brochure vigente;
+- los datos del proyecto Ágata Living (Carrera 79 # 45D-20, sector Velódromo; constructora; fecha de entrega);
+- las tipologías y el inventario real: 25 apartamentos en los pisos 2 al 10, con valor base, prima de altura por piso y estado;
+- el brochure oficial y las fichas de los apartamentos tipo A y C;
 - la cuenta del director comercial, que luego crea las de los asesores;
-- los parámetros del plan de pagos: cuota inicial por defecto, separación mínima y plazo de seguimiento.
+- los parámetros de venta: tope de descuento del asesor, máximo a financiar, separación mínima y plazo de seguimiento.

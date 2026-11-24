@@ -17,6 +17,12 @@ export function basePublica() {
   return location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');
 }
 
+/** URL pública de una ficha o archivo guardado en el bucket "brochures". */
+export const urlArchivo = (ruta) => (ruta ? sb.storage.from('brochures').getPublicUrl(ruta).data.publicUrl : null);
+
+/** Valor total de un apartamento antes de descuento (valor base + prima de altura). */
+export const valorApto = (a) => Number(a.precio) + Number(a.prima_altura || 0);
+
 /** Lanza el error de Supabase si existe; si no, devuelve los datos. */
 export function datos({ data, error }) {
   if (error) throw error;

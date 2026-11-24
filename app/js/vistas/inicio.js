@@ -1,4 +1,4 @@
-import { sb, sesion, datos } from '../sb.js';
+import { sb, sesion, datos, valorApto } from '../sb.js';
 import { encabezado, ir } from '../app.js';
 import { esc, ic, iconos, dinero, fecha, hora, partesBogota, enBogota, vacio, esqueleto, edificioSVG, ETAPAS, ORDEN_ETAPAS, pillEtapa, toast, hace } from '../ui.js';
 import { modalNuevoCliente, modalAgendar, compartirBrochure } from '../componentes.js';
@@ -55,7 +55,7 @@ export async function render(raiz) {
       sb.from('reuniones').select('id,inicio,fin,modalidad,cliente:clientes(id,nombre),asesor:perfiles!reuniones_asesor_id_fkey(nombre)')
         .eq('estado', 'agendada').gte('fin', ahora.toISOString()).order('inicio').limit(5),
       sb.from('cotizaciones').select('id,numero,version,precio,enviada_en,respondida_en,creado_en,estado,cliente:clientes(id,nombre,etapa)').eq('estado', 'vigente'),
-      sb.from('apartamentos').select('estado,precio'),
+      sb.from('apartamentos').select('estado,precio,prima_altura'),
     ]).then((rs) => rs.map((r) => (r.count != null && r.data == null ? r.count : datos(r))));
 
     const activos = clientes.filter((c) => c.etapa !== 'no_continua').length;
@@ -70,7 +70,7 @@ export async function render(raiz) {
       kpi('calendar-days', 't-brand', 'Reuniones esta semana', reunionesSemana, 'agendadas de lunes a viernes') +
       kpi('file-text', 't-warn', 'Cotizaciones vigentes', cotizaciones.length, `${enviadas} enviadas al cliente`) +
       kpi('building-2', 't-ok', 'Aptos. disponibles', `${disp.length}<span class="muted" style="font-size:16px"> / ${aptos.length}</span>`,
-        `${dinero(disp.reduce((s, a) => s + Number(a.precio), 0) / 1e6).replace(/\s?COP/, '')} M en inventario`);
+        `${dinero(disp.reduce((s, a) => s + valorApto(a), 0) / 1e6).replace(/\s?COP/, '')} M en inventario`);
 
     raiz.querySelector('#reuniones').innerHTML = proximas.length ? `<div class="lista">${proximas.map((r) => {
       const p = partesBogota(r.inicio);

@@ -12,7 +12,7 @@ Sprint 1 (entrega **3 de diciembre de 2026**): 12 historias con criterios. Sprin
 | HU03 | Actualizar estado de un apartamento | Director comercial | C07, C08 | Alta | 3 | 1 |
 | HU04 | Completar datos del comprador | Asesor comercial | C10 | Alta | 2 | 1 |
 | HU05 | Generar cotización | Asesor comercial | C09, C10 | Alta | 8 | 1 |
-| HU06 | Calcular plan de pagos | Asesor comercial | C09 | Alta | 5 | 1 |
+| HU06 | Calcular precio y plan de pagos | Asesor comercial | C09 | Alta | 8 | 1 |
 | HU07 | Modificar cotización | Asesor comercial | C11 | Media | 5 | 1 |
 | HU08 | Enviar cotización | Asesor comercial | C12, RN011 | Alta | 3 | 1 |
 | HU09 | Agendar reunión | Asesor comercial | C05 | Alta | 5 | 1 |
@@ -27,7 +27,7 @@ Sprint 1 (entrega **3 de diciembre de 2026**): 12 historias con criterios. Sprin
 | HU17 | Actualizar brochure del proyecto | Director comercial | C03 | Baja | 2 | 2 |
 | HU19 | Elegir horario de la reunión | Cliente potencial | C01, C02 | Baja | 5 | 2 |
 
-Sprint 1 suma 47 puntos y Sprint 2 suma 24.
+Sprint 1 suma 50 puntos y Sprint 2 suma 24.
 
 > **Nota sobre los cambios.** El texto de los criterios es el que ya trabajó el equipo. Solo se cambió lo marcado con ✏️. Los criterios marcados con ➕ son nuevos y cubren reglas que las HU no definían.
 
@@ -48,7 +48,7 @@ Sprint 1 suma 47 puntos y Sprint 2 suma 24.
 
 | # | Criterio | Dado que | Cuando | Entonces |
 |---|---|---|---|---|
-| 1 | Consultar los apartamentos disponibles | Debo mostrarle los apartamentos disponibles al cliente | Consulto el listado de unidades disponibles | El sistema muestra únicamente los apartamentos disponibles con número, área, parqueadero, cuarto útil y precio de venta actualizado. |
+| 1 | Consultar los apartamentos disponibles | Debo mostrarle los apartamentos disponibles al cliente | Consulto el listado de unidades disponibles | El sistema muestra únicamente los apartamentos disponibles con número, tipo, piso, área, parqueadero, cuarto útil y ✏️ valor actualizado (incluida la prima de altura), con acceso a la ficha de su tipología cuando exista (RN028). |
 | 2 | Exclusión de no disponibles | Existen apartamentos en estado *Vendido* o *Separado* | Consulto el inventario para ofrecerle al cliente | El sistema excluye automáticamente esas unidades del listado, evitando que se ofrezcan por error. |
 | 3 | Filtrado durante la reunión | Estoy viendo el listado de disponibles durante una reunión | Aplico filtros según las preferencias del cliente (parqueadero, cuarto útil, área, precio, habitaciones) | El sistema actualiza el listado en tiempo real mostrando solo los disponibles que cumplen las condiciones, con todos sus detalles visibles. |
 
@@ -76,19 +76,20 @@ Sprint 1 suma 47 puntos y Sprint 2 suma 24.
 | # | Criterio | Dado que | Cuando | Entonces |
 |---|---|---|---|---|
 | 1 | Consecutivo único ✏️ | Completé la selección de apartamento y el plan de pagos | Hago clic en *Generar cotización* | El sistema crea la cotización con la fecha actual y el siguiente número consecutivo, que no se repite. ✏️ **El apartamento sigue en estado *Disponible*: cotizar no lo separa (RN013).** El cliente pasa a la etapa *Cotizado*. |
-| 2 | Consolidación en un PDF | La cotización se generó | La visualizo | Veo en un PDF los datos del proyecto, del cliente, del apartamento elegido y el plan de pagos completo. |
+| 2 | Consolidación en un PDF | La cotización se generó | La visualizo | Veo en un PDF los datos del proyecto, del cliente, del apartamento elegido, ✏️ el bloque *Precio y forma de pago* con el mismo formato de la constructora y el plan de pagos completo con su cronograma. |
 | 3 | Validación final de disponibilidad (RN014) | Voy a generar la cotización | El sistema detecta que el apartamento acaba de ser marcado *Separado* o *Vendido* por la Dirección comercial | La generación se detiene y me avisa que la unidad ya no está disponible para que elija otra. |
 
 > **Cómo se resolvió el choque entre HU05-CA1 y HU03.** Antes, HU05-CA1 decía que al generar la cotización "se actualiza el inventario". Eso contradecía HU03, donde solo el director comercial cambia el estado, y además bloqueaba unidades por simples cotizaciones. Ahora la cotización no toca el inventario (RN013). El apartamento cambia de estado únicamente cuando el cliente paga la separación y el director lo registra (HU03-CA1). Si eso ocurre mientras otro asesor está cotizando la misma unidad, HU05-CA3 detiene esa cotización.
 
-## HU06 — Calcular plan de pagos
-**Como** asesor comercial **quiero** que la cotización calcule la separación, la cuota inicial, las cuotas mensuales y el saldo según la forma de pago elegida **para** presentarle al cliente cifras correctas sin hacer cuentas a mano.
+## HU06 — Calcular precio y plan de pagos
+**Como** asesor comercial **quiero** que la cotización calcule el valor neto ✏️ (valor + prima de altura − descuento), la cuota inicial según si el cliente va a financiar y el % a financiar, la separación, las cuotas mensuales y el monto financiado **para** presentarle al cliente cifras correctas sin hacer cuentas a mano.
 
 | # | Criterio | Dado que | Cuando | Entonces |
 |---|---|---|---|---|
-| 1 | Total exacto (RN010) | Definí la separación, el porcentaje de cuota inicial y el número de meses | El sistema procesa los datos | La separación + las cuotas mensuales + el saldo suman exactamente el precio del apartamento ✏️ (el redondeo se ajusta en la última cuota). |
-| 2 | Recálculo dinámico | Ajusto la separación, el porcentaje o el número de meses | Hago el cambio | El sistema recalcula de inmediato las cuotas, sin recargar la página. |
-| 3 | Valores ilógicos (RN021) | Estoy digitando los montos | Ingreso una separación mayor o igual a la cuota inicial, menor al mínimo, o un plazo fuera del rango | El sistema bloquea el cálculo, resalta el error en rojo e impide generar la cotización. |
+| 1 | Total exacto (RN010, RN025) | ✏️ Elegí un apartamento y definí descuento, % a financiar, separación y número de meses | El sistema procesa los datos | ✏️ El valor neto es valor + prima de altura del piso − descuento, y la separación + las cuotas mensuales + el monto financiado suman exactamente el valor neto (el redondeo se ajusta en la última cuota). |
+| 2 | Recálculo dinámico | ✏️ Cambio el descuento, el % a financiar, la separación, el número de meses o si va a financiar | Hago el cambio | El sistema recalcula de inmediato el valor neto, la cuota inicial y las cuotas, sin recargar la página. |
+| 3 | Valores ilógicos (RN021, RN026, RN027) | Estoy digitando los montos | ✏️ Ingreso un descuento mayor al tope autorizado, un % a financiar mayor a 70 %, una separación menor al mínimo o mayor o igual a la cuota inicial, o un plazo fuera del rango | El sistema bloquea el cálculo, resalta el error en rojo e impide generar la cotización. |
+| ➕4 | Cliente que no financia (RN027) | El cliente pagará con recursos propios | Marco *¿Va a financiar?* en NO | La cuota inicial pasa a ser el 100 % del valor neto, el monto financiado queda en $0 y se ocultan el % a financiar y la entidad. |
 
 ## HU07 — Modificar cotización
 **Como** asesor comercial **quiero** cambiar el apartamento o la forma de pago de una cotización y obtener una nueva versión **para** no rehacerla completa cuando el cliente pide cambios.

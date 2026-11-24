@@ -34,7 +34,7 @@ export async function render(raiz) {
             <td><a href="#/clientes/${c.cliente_id}"><b>${esc(c.cliente?.nombre ?? '—')}</b></a><br><small class="muted">${esc(c.asesor?.nombre ?? '')}</small></td>
             <td>${esc(c.snapshot.apartamento.numero)}<br><small class="muted">${esc(c.snapshot.apartamento.tipo.split('·')[0])}</small></td>
             <td class="der num"><b>${dinero(c.precio)}</b></td>
-            <td><small>${Number(c.pct_cuota_inicial)} % CI · ${c.meses} cuotas</small></td>
+            <td><small>${c.financia ? `Financia ${Number(c.pct_financiar)} %` : "Sin financiación"} · ${c.meses} cuotas${Number(c.descuento) ? " · con descuento" : ""}</small></td>
             <td class="muted">${esc(fecha(c.fecha + 'T12:00:00'))}</td>
             <td>${c.enviada_en ? `<span class="pill t-info sin-punto" title="${esc(fechaHora(c.enviada_en))}">${ic('mail-check')} ${esc(hace(c.enviada_en))}</span>` : '<span class="muted">Sin enviar</span>'}</td>
             <td class="der" style="white-space:nowrap">

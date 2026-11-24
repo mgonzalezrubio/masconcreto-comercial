@@ -70,10 +70,13 @@ for fila in range(10, 67, 3):
         c = pb[f'{col}{fila}']
         c.value = valor
         c.alignment = Alignment(horizontal='center', vertical='center')
-    if hu == 'HU12':
-        e = historias['HU12']['enunciado']
-        pb[f'E{fila}'].value = 'Quiero ' + limpiar(e.group(2))
-        pb[f'E{fila}'].fill = CAMBIO
+    h = historias.get(hu)
+    if h and h['enunciado'] and '✏️' in h['enunciado'].group(0):      # enunciado ajustado en v2
+        pb[f'C{fila}'].value = h['nombre']
+        pb[f'E{fila}'].value = 'Quiero ' + limpiar(h['enunciado'].group(2))
+        pb[f'F{fila}'].value = 'Para ' + limpiar(h['enunciado'].group(3))
+        for col in 'CEF':
+            pb[f'{col}{fila}'].fill = CAMBIO
 
 # ---------------------------------------------------------------- Criterios de aceptación
 sb = wb['sprint backlog']

@@ -51,7 +51,7 @@ begin
     select id into v_apto from public.apartamentos
      where estado = 'disponible' order by numero offset (v_i * 4) limit 1;
     v_i := v_i + 1;
-    v_cot := public.generar_cotizacion(c.id, v_apto, 8000000, 30, 12, 'credito_hipotecario', null);
+    v_cot := public.generar_cotizacion(c.id, v_apto, 10000000, true, 70, 12, 'credito_hipotecario', 0, null);
     update public.cotizaciones set enviada_en = now() - interval '4 days' where id = v_cot.id;
   end loop;
 

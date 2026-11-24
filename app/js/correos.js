@@ -1,5 +1,5 @@
 // Plantillas de correo y envío a través de la Edge Function "enviar-correo".
-import { sb, sesion, funcion, datos } from './sb.js';
+import { sb, sesion, funcion, datos, urlArchivo } from './sb.js';
 import { esc, dinero, numero, diaSemana, hora, FORMAS_PAGO, correoValido } from './ui.js';
 import { pdfBase64, nombreArchivo, numeroCotizacion } from './pdf-cotizacion.js';
 
@@ -40,12 +40,16 @@ export async function enviarCotizacion(cot) {
     <table width="100%" style="border-collapse:collapse;margin:14px 0;font-size:14px">
       ${fila('Apartamento', `No. ${esc(A.numero)} · ${esc(A.tipo)}`)}
       ${fila('Área', `${numero(A.area_m2)} m²`)}
-      ${fila('Precio', dinero(cot.precio))}
-      ${fila('Separación', dinero(cot.separacion))}
+      ${fila('Valor', dinero(cot.valor_base))}
+      ${fila('Prima de altura', dinero(cot.prima_altura))}
+      ${Number(cot.descuento) ? fila('Descuento', `− ${dinero(cot.descuento)}`) : ''}
+      ${fila('<b>Valor neto</b>', dinero(cot.precio))}
       ${fila(`Cuota inicial (${numero(cot.pct_cuota_inicial)} %)`, dinero(cot.cuota_inicial))}
+      ${fila('Separación', dinero(cot.separacion))}
       ${fila('Cuotas mensuales', `${cot.meses} × ~${dinero(cot.cuota_mensual)}`)}
-      ${fila('Saldo final', `${dinero(cot.saldo)} · ${esc(FORMAS_PAGO[cot.forma_pago_saldo])}`)}
+      ${fila(cot.financia ? `Financiado (${numero(cot.pct_financiar)} %)` : 'Financiación', cot.financia ? `${dinero(cot.saldo)} · ${esc(FORMAS_PAGO[cot.forma_pago_saldo])}` : 'No financia')}
     </table>
+    ${cot.snapshot.tipo?.ficha_ruta ? `<p><a href="${esc(urlArchivo(cot.snapshot.tipo.ficha_ruta))}" style="color:#5a3ecf;font-weight:700">Ver la ficha del apartamento ${esc(A.tipo)} (planos y renders) →</a></p>` : ''}
     <p>El detalle completo y el cronograma de pagos están en el PDF adjunto. Si quieres ajustar el apartamento o la forma de pago, responde este correo y te enviamos una nueva versión.</p>
     <p style="font-size:12.5px;color:#787484">Esta cotización no separa el apartamento; la disponibilidad se confirma al momento de la separación.</p>`);
   return enviarCorreo({
