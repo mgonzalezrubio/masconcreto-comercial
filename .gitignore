@@ -1,0 +1,24 @@
+# --- Secretos: NUNCA se suben -------------------------------------
+.env
+.env.local
+supabase/functions/.env
+
+# --- Generado a partir de .env (node scripts/configurar.mjs) ----------
+app/js/config.js
+
+# --- Supabase CLI ----------------------------------------------------
+supabase/.temp/
+supabase/.branches/
+
+# --- Herramientas locales --------------------------------------------
+.claude/
+.vscode/
+node_modules/
+__pycache__/
+*.pyc
+
+# --- Sistema y Office --------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

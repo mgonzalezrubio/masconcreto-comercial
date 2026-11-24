@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brochure · Más Concreto</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: radial-gradient(120% 120% at 0% 100%, #8f72f2, #5a3ecf 40%, #1e1546); color: #fff; text-align: center; padding: 16px; }
+    .c { max-width: 380px; }
+    .spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.3); border-top-color: #fff; margin: 0 auto 18px; animation: g .8s linear infinite; }
+    @keyframes g { to { transform: rotate(360deg); } }
+    p { opacity: .8; }
+  </style>
+</head>
+<body>
+  <div class="c" id="c"><div class="spin"></div><b>Abriendo el brochure vigente…</b></div>
+  <script type="module">
+    // HU16-CA2 y CA3: enlace público que siempre lleva a la versión vigente.
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+    import { SUPABASE_URL, SUPABASE_ANON_KEY } from './js/config.js';
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+    const proyecto = new URLSearchParams(location.search).get('p');
+    let q = sb.from('brochures').select('url').eq('vigente', true).order('subido_en', { ascending: false }).limit(1);
+    if (proyecto) q = q.eq('proyecto_id', proyecto);
+    const { data, error } = await q;
+    if (error || !data?.length) {
+      document.getElementById('c').innerHTML = '<b>No hay un brochure disponible por ahora.</b><p>Escríbele a tu asesor y te lo enviará.</p>';
+    } else {
+      location.replace(new URL(data[0].url, location.href).href);
+    }
+  </script>
+</body>
+</html>

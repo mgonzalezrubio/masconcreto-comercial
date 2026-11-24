@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagrama de procesos v2</title>
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-js.css">
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css">
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; background: #fff; }
+    header { display: flex; gap: 10px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #e5e2da; background: #faf9f6; }
+    header b { flex: 1; }
+    button { font: 600 13px system-ui; padding: 8px 12px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer; }
+    #lienzo { height: calc(100% - 52px); }
+    .djs-container .djs-visual > .djs-label { font-family: system-ui, sans-serif !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <b>Proceso comercial Más Concreto — Solución v2</b>
+    <button id="ajustar">Ajustar</button>
+    <button id="svg">Descargar SVG</button>
+    <button id="bpmn">Descargar .bpmn</button>
+  </header>
+  <div id="lienzo"></div>
+  <script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-navigated-viewer.production.min.js"></script>
+  <script>
+    const XML = /*BPMN_XML*/;
+    const visor = new BpmnJS({ container: '#lienzo' });
+    const bajar = (nombre, contenido, tipo) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([contenido], { type: tipo }));
+      a.download = nombre; a.click();
+    };
+    visor.importXML(XML).then(({ warnings }) => {
+      if (warnings.length) console.warn('Advertencias BPMN', warnings);
+      visor.get('canvas').zoom('fit-viewport');
+      window.__listo = warnings.length;
+    }).catch((e) => { console.error(e); document.body.insertAdjacentHTML('beforeend', '<pre>' + e.message + '</pre>'); });
+    document.getElementById('ajustar').onclick = () => visor.get('canvas').zoom('fit-viewport');
+    document.getElementById('svg').onclick = async () => bajar('proceso-comercial-solucion-v2.svg', (await visor.saveSVG()).svg, 'image/svg+xml');
+    document.getElementById('bpmn').onclick = () => bajar('proceso-comercial-solucion-v2.bpmn', XML, 'application/xml');
+  </script>
+</body>
+</html>
