@@ -28,11 +28,11 @@ Aplicación web para el proceso comercial de **Inversiones Más Concreto S.A.S.*
 **2. Clona el repositorio.** En una terminal (cmd o PowerShell), dentro de la carpeta donde quieras guardarlo:
 
 ```powershell
-git clone https://github.com/USUARIO/REPOSITORIO.git
+git clone https://github.com/mgonzalezrubio/masconcreto-comercial.git
 ```
 
 ```powershell
-cd REPOSITORIO
+cd masconcreto-comercial
 ```
 
 La primera vez, Git abre el navegador para que inicies sesión en GitHub.
