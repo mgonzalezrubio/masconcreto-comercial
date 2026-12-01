@@ -1,5 +1,5 @@
 // HU04 (datos del comprador), HU05 (generar), HU06 (precio y forma de pago), HU07 (nueva versión).
-import { sb, sesion, datos, urlArchivo, valorApto } from '../sb.js';
+import { sb, sesion, datos, valorApto } from '../sb.js';
 import { encabezado, ir } from '../app.js';
 import {
   $, $$, esc, ic, iconos, dinero, numero, esqueleto, vacio,
@@ -32,7 +32,6 @@ export async function render(raiz, params) {
   let apto = aptos.find((a) => a.id === params.apto) ?? null;
   let editandoComprador = false;
   let aptoNoDisponible = null;
-  const fa = { letra: '', hab: '' };
   const plan = {
     descuento: 0,
     financia: true,
@@ -61,7 +60,7 @@ export async function render(raiz, params) {
   encabezado(
     base ? `Modificar cotización ${numeroCotizacion(base)}` : 'Nueva cotización',
     base ? `Se creará la versión ${base.version + 1}; la actual se conserva como reemplazada.` : `${esc(P.nombre)} · el precio y la forma de pago se calculan en vivo`,
-    `<a class="btn fantasma" href="${base ? `#/clientes/${base.cliente_id}` : '#/cotizaciones'}">${ic('x')}<span class="txt">Cancelar</span></a>`);
+    `<a class="btn fantasma" href="${base ? `#/clientes/${base.cliente_id}` : '#/clientes'}">${ic('x')}<span class="txt">Cancelar</span></a>`);
 
   raiz.innerHTML = `
     <div class="cotizador">
@@ -111,18 +110,13 @@ export async function render(raiz, params) {
 
   // ------------------------------------------------------------ Paso 2: apartamento
   function pintarPaso2() {
-    const lista = aptos.filter((a) => (!fa.letra || a.tipo_codigo?.startsWith(fa.letra)) && (!fa.hab || a.habitaciones === Number(fa.hab)));
-    const ficha = apto?.tipo_info?.ficha_ruta;
+    const lista = aptos;
     $('#paso2', raiz).className = `card card-cuerpo paso ${apto ? 'listo' : ''}`;
     $('#paso2', raiz).innerHTML = `
       <div class="paso-num">${apto ? ic('check') : '2'}</div>
       <div class="paso-cuerpo pila" style="gap:14px">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <h2 style="flex:1">Apartamento</h2>
-          <select id="fa-letra" style="width:auto"><option value="">Todos los tipos</option>
-            ${['A', 'B', 'C'].map((l) => `<option value="${l}" ${fa.letra === l ? 'selected' : ''}>Tipo ${l}</option>`).join('')}</select>
-          <select id="fa-hab" style="width:auto"><option value="">Habitaciones</option>
-            ${[1, 2, 3].map((h) => `<option value="${h}" ${fa.hab === String(h) ? 'selected' : ''}>${h} hab.</option>`).join('')}</select>
         </div>
         ${aptoNoDisponible ? `<div class="alerta warn">${ic('triangle-alert')}<div>El apartamento ${esc(aptoNoDisponible)} ya no está disponible. Elige otra unidad.</div></div>` : ''}
         ${lista.length ? `<div class="selector-apto">${lista.map((a) => `
@@ -130,10 +124,10 @@ export async function render(raiz, params) {
             <b>${esc(a.numero)}</b> <small>${esc(a.tipo)} · piso ${a.piso}</small>
             <small>${numero(a.area_m2)} m² · ${a.habitaciones} hab. · ${a.banos} baños</small>
             <div class="p num">${dinero(valorApto(a))}${a.tipo_info?.precio_estimado ? ' <span class="muted" title="Precio estimado" style="font-weight:600">*</span>' : ''}</div></button>`).join('')}</div>`
-        : vacio('building', 'No hay apartamentos disponibles con esos filtros')}
+        : vacio('building', 'No hay apartamentos disponibles')}
         ${apto ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
           <span class="muted" style="flex:1">${esc(apto.tipo_info?.incluye ?? '')}</span>
-          ${ficha ? `<a class="btn sm" href="${esc(urlArchivo(ficha))}" target="_blank" rel="noopener">${ic('file-image')} Ficha del ${esc(apto.tipo.split('·')[0].trim())}</a>` : ''}</div>` : ''}
+</div>` : ''}
         ${aptos.some((a) => a.tipo_info?.precio_estimado) ? '<small class="muted">* Precio estimado por m²: la constructora aún no publica la ficha de esa tipología.</small>' : ''}
       </div>`;
     iconos();
@@ -237,7 +231,7 @@ export async function render(raiz, params) {
       </div>
       ${r ? `
         <div class="barra-plan">
-          <i style="width:${w(r.separacion)};background:#2c1f6e" title="Separación"></i>
+          <i style="width:${w(r.separacion)};background:#1b2456" title="Separación"></i>
           <i style="width:${w(r.aCuotas)};background:var(--brand-2)" title="Cuotas"></i>
           <i style="width:${w(r.financiado)};background:#d8d4ca" title="Financiado"></i>
         </div>
@@ -273,8 +267,6 @@ export async function render(raiz, params) {
       editandoComprador = false;
       pintarPaso1(); pintarResumen();
     }
-    if (e.target.id === 'fa-letra') { fa.letra = e.target.value; pintarPaso2(); }
-    if (e.target.id === 'fa-hab') { fa.hab = e.target.value; pintarPaso2(); }
   });
 
   raiz.addEventListener('click', async (e) => {

@@ -40,4 +40,4 @@ export const SUPABASE_ANON_KEY = ${JSON.stringify(env.SUPABASE_ANON_KEY)};
 export const URL_PUBLICA = ${JSON.stringify(env.URL_PUBLICA ?? '')};
 `;
 writeFileSync(join(raiz, 'app', 'js', 'config.js'), contenido);
-console.log('✔ app/js/config.js generado. Ahora ejecuta: python -m http.server 5500 --directory app');
+console.log('✔ app/js/config.js generado. Ahora ejecuta: python scripts/servidor.py');

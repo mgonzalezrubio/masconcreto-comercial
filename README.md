@@ -54,10 +54,10 @@ node scripts/configurar.mjs
 **5. Levanta la app:**
 
 ```powershell
-python -m http.server 5500 --directory app
+python scripts/servidor.py
 ```
 
-Abre <http://localhost:5500>.
+Abre <http://localhost:5500>. Este servidor le pide al navegador no guardar caché, así que siempre ves la última versión. Para detenerlo, presiona `Ctrl+C`.
 
 **6. Pide tu cuenta.** La Dirección comercial (rol director) crea tu usuario en la sección **Usuarios** de la app y te pasa una contraseña temporal.
 
@@ -95,13 +95,14 @@ Abre <http://localhost:5500>.
 │   └── functions/
 │       ├── .env.example         plantilla de secretos (Resend)
 │       ├── _shared/comun.ts
-│       ├── enviar-correo/       correos con Resend (HU08, HU10)
+│       ├── enviar-correo/       correo de la cotización con Resend (HU08)
 │       └── gestionar-usuarios/  cuentas de usuario (HU18)
 │
 ├── app/                         ← FRONTEND (lo que se sirve)
 │   ├── index.html
 │   ├── brochure.html            enlace público → brochure vigente (HU16)
 │   ├── brochure/agata-living.html
+│   ├── img/                     logo de la empresa, ícono y fotos de Ágata Living (del brochure)
 │   ├── css/app.css
 │   └── js/
 │       ├── config.js            GENERADO desde .env (no se sube)
@@ -111,10 +112,10 @@ Abre <http://localhost:5500>.
 │       ├── componentes.js       modales compartidos
 │       ├── plan-pagos.js        cálculo del plan de pagos (HU06)
 │       ├── pdf-cotizacion.js    PDF de la cotización (HU05)
-│       ├── correos.js           plantillas de correo y recordatorios
+│       ├── correos.js           correo de la cotización (HU08)
 │       └── vistas/              una pantalla por archivo
-│           ├── inicio.js  clientes.js  cliente.js  agenda.js  inventario.js
-│           └── cotizar.js  cotizaciones.js  brochure.js  usuarios.js
+│           ├── clientes.js  cliente.js  agenda.js  inventario.js
+│           └── cotizar.js  brochure.js  usuarios.js
 │
 └── (raíz) Word, Excel y .bpm originales del curso
 ```
@@ -142,7 +143,6 @@ Abre <http://localhost:5500>.
   - solo el director modifica el inventario;
   - el público solo ve el proyecto y el brochure vigente.
 - **Enrutador:** `app.js` lee el `#/ruta` de la URL y carga el archivo de `vistas/` que corresponde. Cada vista exporta `render(contenedor, parámetros)`.
-- **Avisos:** los recordatorios y los seguimientos de más de 3 días se calculan cada vez que se abre la app.
 - **Correo en modo de pruebas:** con Resend gratis, todos los correos llegan a `CORREO_PRUEBAS`, y el asunto indica el destinatario real.
 
 ---
@@ -331,9 +331,36 @@ Después, en GitHub, abre un **Pull Request** hacia `main` para que alguien del 
 | HU09 | Agenda semanal / *Agendar* | `reunion_sin_cruces` y horario hábil |
 | HU12 | Ficha → *Cambiar etapa*; actividad | Motivo obligatorio; bitácora `etapas_cliente` |
 | HU16 | Brochure → *Compartir*; `brochure.html` | Solo la versión vigente es pública |
-| HU18 | Usuarios (solo director) | Edge Function con verificación de rol + RLS |
+| HU18 | Usuarios (solo director): crear, editar, desactivar y reactivar | Edge Function con verificación de rol + RLS |
+| HU20 | Pantalla de ingreso y botón *Cerrar sesión* | Supabase Auth; las cuentas inactivas no acceden (RLS) |
 
-**Pendiente para el sprint 2** (redactar criterios): HU10, HU11, HU13, HU14, HU15, HU17 y HU19. Ya hay avances de HU10, HU11, HU14 y HU17 en la app.
+### Alcance del sprint 1
+
+La app quedó recortada a las **13 HU del sprint 1** (las 12 del backlog más HU20, inicio de sesión) para que todo lo que se ve tenga su historia y sus criterios, y todo lo que dicen los criterios exista en la app. El detalle está en `HU y criterios - Sprint 1.xlsx`.
+
+Las funciones que ya estaban programadas y pasan al sprint 2 quedaron guardadas en el tag de git `app-completa`:
+- confirmación y recordatorio de reuniones por correo (HU10);
+- cancelar reunión (HU11);
+- panel de inicio con avisos de seguimiento y embudo (HU14 y HU15);
+- listado de cotizaciones;
+- carga de nuevas versiones del brochure (HU17);
+- parámetros de venta;
+- restablecer contraseña;
+- buscador de clientes, agenda de otros asesores, detalle y notas de la reunión, historial de estados y vista de lista del director, y enlace de WhatsApp en el teléfono del cliente.
+
+Para ver ese código:
+
+```powershell
+git show app-completa:app/js/vistas/inicio.js
+```
+
+Para recuperar un archivo completo en el sprint 2:
+
+```powershell
+git checkout app-completa -- app/js/vistas/inicio.js
+```
+
+La base de datos no se recortó: las tablas y reglas de esas funciones siguen ahí.
 
 ---
 

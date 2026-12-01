@@ -78,6 +78,27 @@ for fila in range(10, 67, 3):
         for col in 'CEF':
             pb[f'{col}{fila}'].fill = CAMBIO
 
+# HU que no existían en la plantilla original (p. ej. HU20): se agregan al final con el mismo formato
+presentes = {pb[f'B{f}'].value for f in range(10, pb.max_row + 1)}
+fila = 67
+while pb[f'B{fila}'].value:
+    fila += 3
+for hu in sorted(h for h in backlog if h not in presentes and h in historias):
+    h = historias[hu]
+    valores = {'B': hu, 'C': h['nombre'], 'D': 'Como ' + limpiar(h['enunciado'].group(1)),
+               'E': 'Quiero ' + limpiar(h['enunciado'].group(2)), 'F': 'Para ' + limpiar(h['enunciado'].group(3)),
+               'G': backlog[hu]['prioridad'], 'H': backlog[hu]['puntos'], 'I': backlog[hu]['sprint']}
+    for col, v in valores.items():
+        for f in range(fila, fila + 3):
+            ref = pb[f'{col}{64 + f - fila}']
+            c = pb[f'{col}{f}']
+            for attr in ('font', 'fill', 'border', 'alignment'):
+                setattr(c, attr, copy(getattr(ref, attr)))
+        pb.merge_cells(f'{col}{fila}:{col}{fila + 2}')
+        pb[f'{col}{fila}'].value = v
+        pb[f'{col}{fila}'].fill = NUEVO
+    fila += 3
+
 # ---------------------------------------------------------------- Criterios de aceptación
 sb = wb['sprint backlog']
 estilo = {col: {a: copy(getattr(sb[f'{col}3'], a)) for a in ('font', 'fill', 'border', 'alignment')} for col in 'CDEFGH'}

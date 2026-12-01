@@ -4,7 +4,7 @@ import { encabezado, ir } from '../app.js';
 import { $, esc, ic, iconos, iniciales, fecha, modal, toast, toastError, conCarga, confirmar, validar, correoValido, copiar, esqueleto } from '../ui.js';
 
 export async function render(raiz) {
-  if (!sesion.esDirector) return ir('inicio');                 // HU18-CA3 (defensa adicional)
+  if (!sesion.esDirector) return ir('clientes');                 // HU18-CA3 (defensa adicional)
   encabezado('Usuarios', 'Cuentas con acceso a la información de los clientes',
     `<button class="btn primario" id="nuevo">${ic('user-plus')}<span class="txt">Nuevo usuario</span></button>`);
   raiz.innerHTML = `<section class="card"><div class="tabla-envoltura" id="tabla">${esqueleto(4)}</div></section>
@@ -31,7 +31,6 @@ export async function render(raiz) {
             <td class="muted">${esc(fecha(p.creado_en))}</td>
             <td class="der" style="white-space:nowrap">
               <button class="btn sm fantasma icono" data-editar="${p.id}" title="Editar">${ic('pencil')}</button>
-              <button class="btn sm fantasma icono" data-clave="${p.id}" title="Nueva contraseña temporal">${ic('key-round')}</button>
               ${p.id === sesion.perfil.id ? '' : p.activo
                 ? `<button class="btn sm peligro" data-estado="${p.id}" data-accion="desactivar">${ic('user-x')} Desactivar</button>`
                 : `<button class="btn sm" data-estado="${p.id}" data-accion="activar">${ic('user-check')} Activar</button>`}
@@ -92,13 +91,6 @@ export async function render(raiz) {
   raiz.addEventListener('click', async (e) => {
     const u = (k) => usuarios.find((x) => x.id === e.target.closest(`[${k}]`)?.getAttribute(k));
     if (u('data-editar')) return formUsuario(u('data-editar'));
-    const pc = u('data-clave');
-    if (pc) {
-      if (!(await confirmar(`Se generará una nueva contraseña temporal para ${esc(pc.nombre)}.`, { ok: 'Generar' }))) return;
-      try { const r = await funcion('gestionar-usuarios', { accion: 'restablecer', id: pc.id }); mostrarClave(pc.nombre, pc.correo, r.password); }
-      catch (err) { toastError(err); }
-      return;
-    }
     const b = e.target.closest('[data-estado]');
     if (b) {
       const p = usuarios.find((x) => x.id === b.dataset.estado);

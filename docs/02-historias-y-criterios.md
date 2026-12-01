@@ -1,7 +1,7 @@
 # Product backlog y criterios de aceptación (v2)
 
 **Equipo 1.6 — Inversiones Más Concreto SAS**
-Sprint 1 (entrega **3 de diciembre de 2026**): 12 historias con criterios. Sprint 2: las 7 restantes.
+Sprint 1 (entrega **3 de diciembre de 2026**): 13 historias con criterios (las 12 originales más HU20, inicio de sesión). Sprint 2: las 7 restantes.
 
 ## Product backlog priorizado
 
@@ -19,6 +19,7 @@ Sprint 1 (entrega **3 de diciembre de 2026**): 12 historias con criterios. Sprin
 | HU12 | Registrar etapa del cliente | Asesor comercial | C04 | Alta | 3 | 1 |
 | HU16 | Compartir brochure vigente | Asesor comercial | C03 | Media | 2 | 1 |
 | HU18 | Gestionar cuentas de asesores | Director comercial | Acceso a datos | Alta | 5 | 1 |
+| HU20 | Iniciar y cerrar sesión | Usuario (asesor o director) | Acceso a datos | Alta | 2 | 1 |
 | HU10 | Recibir confirmación y recordatorio | Cliente potencial | C06 | Media | 3 | 2 |
 | HU11 | Reprogramar o cancelar reunión | Asesor comercial | C05 | Media | 3 | 2 |
 | HU13 | Consultar historial del cliente | Asesor comercial | C12 | Media | 3 | 2 |
@@ -27,7 +28,7 @@ Sprint 1 (entrega **3 de diciembre de 2026**): 12 historias con criterios. Sprin
 | HU17 | Actualizar brochure del proyecto | Director comercial | C03 | Baja | 2 | 2 |
 | HU19 | Elegir horario de la reunión | Cliente potencial | C01, C02 | Baja | 5 | 2 |
 
-Sprint 1 suma 50 puntos y Sprint 2 suma 24.
+Sprint 1 suma 52 puntos y Sprint 2 suma 24.
 
 > **Nota sobre los cambios.** El texto de los criterios es el que ya trabajó el equipo. Solo se cambió lo marcado con ✏️. Los criterios marcados con ➕ son nuevos y cubren reglas que las HU no definían.
 
@@ -48,9 +49,9 @@ Sprint 1 suma 50 puntos y Sprint 2 suma 24.
 
 | # | Criterio | Dado que | Cuando | Entonces |
 |---|---|---|---|---|
-| 1 | Consultar los apartamentos disponibles | Debo mostrarle los apartamentos disponibles al cliente | Consulto el listado de unidades disponibles | El sistema muestra únicamente los apartamentos disponibles con número, tipo, piso, área, parqueadero, cuarto útil y ✏️ valor actualizado (incluida la prima de altura), con acceso a la ficha de su tipología cuando exista (RN028). |
+| 1 | Consultar los apartamentos disponibles | Debo mostrarle los apartamentos disponibles al cliente | Consulto el listado de unidades disponibles | El sistema muestra únicamente los apartamentos disponibles con número, tipo, piso, área, parqueadero, cuarto útil y ✏️ valor actualizado (incluida la prima de altura), con acceso a la ficha de su tipología cuando exista; si no existe, el valor aparece marcado como estimado (RN028). |
 | 2 | Exclusión de no disponibles | Existen apartamentos en estado *Vendido* o *Separado* | Consulto el inventario para ofrecerle al cliente | El sistema excluye automáticamente esas unidades del listado, evitando que se ofrezcan por error. |
-| 3 | Filtrado durante la reunión | Estoy viendo el listado de disponibles durante una reunión | Aplico filtros según las preferencias del cliente (parqueadero, cuarto útil, área, precio, habitaciones) | El sistema actualiza el listado en tiempo real mostrando solo los disponibles que cumplen las condiciones, con todos sus detalles visibles. |
+| 3 | Filtrado durante la reunión | Estoy viendo el listado de disponibles durante una reunión | Aplico filtros según las preferencias del cliente ✏️ (tipo de apartamento, habitaciones, área mínima y valor máximo) | El sistema actualiza el listado en tiempo real mostrando solo los disponibles que cumplen las condiciones, con todos sus detalles visibles. |
 
 ## HU03 — Actualizar estado de un apartamento
 **Como** director comercial **quiero** cambiar el estado de un apartamento a disponible, separado o vendido **para** que todos los asesores consulten el mismo inventario actualizado.
@@ -58,7 +59,7 @@ Sprint 1 suma 50 puntos y Sprint 2 suma 24.
 | # | Criterio | Dado que | Cuando | Entonces |
 |---|---|---|---|---|
 | 1 | Actualización del estado | ✏️ Un cliente pagó la separación o la compra de un apartamento | Cambio su estado a *Separado* o *Vendido*, ✏️ indico el cliente, y guardo | El sistema actualiza el inventario, muestra un mensaje de confirmación y refleja el nuevo estado de inmediato para todos los asesores. ✏️ El cliente queda en etapa *Separó*. |
-| 2 | Liberación a *Disponible* | La negociación no se concretó con un cliente que había separado un apartamento | Cambio el estado de la unidad a *Disponible* y confirmo | El sistema vuelve a mostrar el apartamento como disponible para los asesores. |
+| 2 | Liberación a *Disponible* | La negociación no se concretó con un cliente que había separado un apartamento | Cambio el estado de la unidad a *Disponible* y confirmo | El sistema vuelve a mostrar el apartamento como disponible para los asesores ✏️ y el cliente que lo había separado pasa a *En seguimiento*. |
 | 3 | Restricción de permisos por rol | Un asesor comercial (sin permisos de director) entra al inventario | Intenta modificar el estado u otro dato de un apartamento (precio, área, parqueadero, cuarto útil) | El sistema oculta la opción de edición y rechaza el cambio; solo el director comercial puede hacerlo. |
 
 ## HU04 — Completar datos del comprador
@@ -76,7 +77,7 @@ Sprint 1 suma 50 puntos y Sprint 2 suma 24.
 | # | Criterio | Dado que | Cuando | Entonces |
 |---|---|---|---|---|
 | 1 | Consecutivo único ✏️ | Completé la selección de apartamento y el plan de pagos | Hago clic en *Generar cotización* | El sistema crea la cotización con la fecha actual y el siguiente número consecutivo, que no se repite. ✏️ **El apartamento sigue en estado *Disponible*: cotizar no lo separa (RN013).** El cliente pasa a la etapa *Cotizado*. |
-| 2 | Consolidación en un PDF | La cotización se generó | La visualizo | Veo en un PDF los datos del proyecto, del cliente, del apartamento elegido, ✏️ el bloque *Precio y forma de pago* con el mismo formato de la constructora y el plan de pagos completo con su cronograma. |
+| 2 | Consolidación en un PDF | La cotización se generó | ✏️ La visualizo o la descargo | Veo en un PDF los datos del proyecto, del cliente, del apartamento elegido, ✏️ el bloque *Precio y forma de pago* con el mismo formato de la constructora y el plan de pagos completo con su cronograma. |
 | 3 | Validación final de disponibilidad (RN014) | Voy a generar la cotización | El sistema detecta que el apartamento acaba de ser marcado *Separado* o *Vendido* por la Dirección comercial | La generación se detiene y me avisa que la unidad ya no está disponible para que elija otra. |
 
 > **Cómo se resolvió el choque entre HU05-CA1 y HU03.** Antes, HU05-CA1 decía que al generar la cotización "se actualiza el inventario". Eso contradecía HU03, donde solo el director comercial cambia el estado, y además bloqueaba unidades por simples cotizaciones. Ahora la cotización no toca el inventario (RN013). El apartamento cambia de estado únicamente cuando el cliente paga la separación y el director lo registra (HU03-CA1). Si eso ocurre mientras otro asesor está cotizando la misma unidad, HU05-CA3 detiene esa cotización.
@@ -114,7 +115,7 @@ Sprint 1 suma 50 puntos y Sprint 2 suma 24.
 
 | # | Criterio | Dado que | Cuando | Entonces |
 |---|---|---|---|---|
-| 1 | Agendar reunión virtual | Debo agendar una reunión con un cliente | Elijo una franja libre, selecciono *Virtual*, ingreso el enlace de Google Meet y confirmo | El sistema crea la reunión en mi agenda vinculada al cliente, bloquea esa franja y muestra el resumen de la cita. ✏️ El cliente pasa a *Reunión agendada*. |
+| 1 | Agendar reunión virtual | Debo agendar una reunión con un cliente | Elijo una franja libre, selecciono *Virtual*, ingreso el enlace de Google Meet y confirmo | El sistema crea la reunión en mi agenda vinculada al cliente, bloquea esa franja y muestra el resumen de la cita. ✏️ La reunión aparece en la ficha del cliente y él pasa a *Reunión agendada*. |
 | 2 | Agendar reunión presencial | Debo agendar una reunión con un cliente | Elijo una franja libre, selecciono *Presencial* y confirmo | El sistema registra la cita con la dirección de la sala de ventas, marca la franja como ocupada y confirma el agendamiento. |
 | 3 | Prevención de cruces | Ya tengo una reunión en una fecha y hora | Intento agendar otra reunión en una franja que se cruza | El sistema muestra la franja como ocupada, impide guardar y alerta que ya existe un compromiso en ese horario. |
 | ➕4 | Franja o datos no válidos (RN005, RN018) | Voy a agendar una reunión | Elijo una fecha pasada, un horario fuera de lunes a viernes de 8:00 a 5:00, o un cliente sin correo | El sistema impide agendar e indica el motivo. |
@@ -127,13 +128,14 @@ Sprint 1 suma 50 puntos y Sprint 2 suma 24.
 | 1 | Actualización de etapa | Estoy en la ficha del cliente | Selecciono una nueva etapa y guardo | El sistema actualiza la etapa y la refleja de inmediato en el listado de clientes. |
 | 2 | Motivo obligatorio (RN017) | Cambio la etapa a *No continúa* | Selecciono esa opción | El sistema pide un motivo de la lista e impide guardar si está vacío. |
 | 3 | Registro cronológico | Un cliente cambió de etapa | Consulto su ficha | El sistema muestra la bitácora con cada etapa, la fecha del cambio y quién la hizo. |
+| ➕4 | Consultar clientes por etapa | Estoy en el listado de clientes | Elijo una etapa en los filtros | El sistema muestra solo los clientes de esa etapa e indica cuántos hay en cada una. |
 
 ## HU16 — Compartir brochure vigente
 **Como** asesor comercial **quiero** obtener el enlace del brochure vigente del proyecto para compartirlo por WhatsApp **para** que todos los clientes reciban la misma información actualizada.
 
 | # | Criterio | Dado que | Cuando | Entonces |
 |---|---|---|---|---|
-| 1 | Copiar enlace | Estoy en la vista del brochure o en la ficha de un cliente | Hago clic en *Compartir brochure* | El sistema copia el enlace al portapapeles y muestra *Enlace copiado*. |
+| 1 | Copiar enlace | Estoy en la vista del brochure o en la ficha de un cliente | Hago clic en *Compartir brochure* | El sistema copia el enlace al portapapeles y muestra *Enlace copiado* ✏️, y ofrece abrir WhatsApp con un mensaje listo para enviar. |
 | 2 | Acceso público | Un cliente recibe el enlace por WhatsApp | Lo abre | El brochure se muestra en su navegador o celular sin pedir inicio de sesión. |
 | 3 | Siempre la versión vigente (RN023) | La Dirección comercial cargó una nueva versión | Un cliente abre un enlace compartido antes | El sistema muestra la versión vigente más reciente. |
 
@@ -143,5 +145,16 @@ Sprint 1 suma 50 puntos y Sprint 2 suma 24.
 | # | Criterio | Dado que | Cuando | Entonces |
 |---|---|---|---|---|
 | 1 | Creación de accesos | Estoy en el módulo de usuarios | Diligencio nombre, correo y rol de un nuevo asesor y guardo | El sistema crea la cuenta, genera una contraseña temporal y el nuevo usuario puede iniciar sesión. |
-| 2 | Desactivación sin pérdida de datos (RN022) | Necesito bloquear a un asesor | Cambio su cuenta a *Inactiva* | El usuario pierde de inmediato el acceso, pero sus clientes, reuniones y cotizaciones se conservan. |
+| 2 | Desactivación sin pérdida de datos (RN022) | Necesito bloquear a un asesor | Cambio su cuenta a *Inactiva* | El usuario pierde de inmediato el acceso, pero sus clientes, reuniones y cotizaciones se conservan ✏️; la cuenta se puede volver a *Activar*. |
 | 3 | Ocultamiento por rol | Un asesor comercial inicia sesión | Ve el menú principal | La opción *Usuarios* no aparece y, si intenta entrar por la dirección, el sistema se lo impide. |
+| ➕4 | Edición de cuenta | Necesito corregir el nombre o el rol de un usuario | Edito la cuenta y guardo | El sistema actualiza los datos; no permite que el director se quite a sí mismo el rol de director. |
+
+## HU20 — Iniciar y cerrar sesión
+**Como** usuario de la aplicación (asesor o director comercial) **quiero** ingresar con mi correo y contraseña y cerrar sesión al terminar **para** acceder solo a las funciones de mi rol y proteger la información de los clientes.
+
+| # | Criterio | Dado que | Cuando | Entonces |
+|---|---|---|---|---|
+| 1 | Ingreso exitoso | Tengo una cuenta activa | Ingreso mi correo y mi contraseña correctos | El sistema me da acceso, muestra mi nombre y mi rol y abre el listado de clientes con el menú que corresponde a mi rol. |
+| 2 | Credenciales incorrectas | Estoy en la pantalla de ingreso | Ingreso un correo o una contraseña incorrectos | El sistema muestra *Correo o contraseña incorrectos* y no da acceso. |
+| 3 | Cuenta desactivada (RN022) | La Dirección comercial desactivó mi cuenta | Intento ingresar | El sistema rechaza el ingreso e indica que la cuenta está desactivada. |
+| 4 | Cerrar sesión | Tengo la sesión abierta | Presiono *Cerrar sesión* | El sistema vuelve a la pantalla de ingreso y no muestra información hasta ingresar de nuevo. |

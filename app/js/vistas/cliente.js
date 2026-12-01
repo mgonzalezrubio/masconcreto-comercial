@@ -30,7 +30,6 @@ export async function render(raiz, { id }) {
     encabezado(c.nombre, `<a href="#/clientes">${ic('arrow-left')} Clientes</a>`);
     const idxActual = ORDEN_ETAPAS.indexOf(c.etapa);
     const vigentes = cotizaciones.filter((q) => q.estado === 'vigente');
-    const wa = c.telefono.length === 10 ? '57' + c.telefono : c.telefono;
 
     raiz.innerHTML = `
     <div class="pila">
@@ -40,7 +39,7 @@ export async function render(raiz, { id }) {
           <div class="datos">
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1>${esc(c.nombre)}</h1>${pillEtapa(c.etapa)}</div>
             <div class="meta">
-              <span>${ic('phone')} <a href="https://wa.me/${wa}" target="_blank" rel="noopener">${esc(telefonoBonito(c.telefono))}</a></span>
+              <span>${ic('phone')} ${esc(telefonoBonito(c.telefono))}</span>
               <span>${ic('mail')} ${c.correo ? esc(c.correo) : '<i class="muted">sin correo</i>'}</span>
               <span>${ic('user-round')} ${esc(c.asesor?.nombre ?? '—')}</span>
               <span>${ic('clock')} Registrado ${esc(hace(c.creado_en))}</span>

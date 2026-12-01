@@ -2,8 +2,8 @@
 import { sb, sesion, datos, urlArchivo, valorApto } from '../sb.js';
 import { encabezado } from '../app.js';
 import {
-  $, $$, esc, ic, iconos, dinero, numero, millones, fechaHora, pillApto, ESTADOS_APTO, vacio, esqueleto,
-  modal, toast, toastError, conCarga, confirmar, validar,
+  $, $$, esc, ic, iconos, dinero, numero, millones, pillApto, ESTADOS_APTO, vacio, esqueleto,
+  modal, toast, toastError, conCarga, confirmar,
 } from '../ui.js';
 
 const SELECT = '*, cliente:clientes!apartamentos_cliente_id_fkey(id,nombre), tipo_info:tipos_apartamento(codigo,letra,piso_desde,prima_por_piso,precio_estimado,ficha_ruta,incluye)';
@@ -11,25 +11,19 @@ const SELECT = '*, cliente:clientes!apartamentos_cliente_id_fkey(id,nombre), tip
 export async function render(raiz) {
   const director = sesion.esDirector;
   let aptos = [];
-  let modo = director ? 'fachada' : 'lista';
-  const f = { letra: '', hab: '', areaMin: '', precioMax: '', estado: director ? 'todos' : 'disponible', orden: 'precio' };
+  const modo = director ? 'fachada' : 'lista';     // director: fachada (HU03) · asesor: lista con filtros (HU02)
+  const f = { letra: '', hab: '', areaMin: '', precioMax: '', estado: director ? 'todos' : 'disponible' };
 
   encabezado('Inventario', director
     ? 'Estado de todas las unidades. Solo la Dirección comercial puede cambiarlo.'
-    : 'Apartamentos disponibles para ofrecer, actualizados en tiempo real.',
-    director ? `
-      <button class="btn" id="parametros">${ic('sliders-horizontal')}<span class="txt">Parámetros de venta</span></button>
-      <div class="seg" id="modo"><button class="activo" data-m="fachada">${ic('building-2')} Fachada</button><button data-m="lista">${ic('layout-grid')} Lista</button></div>` : '');
+    : 'Apartamentos disponibles para ofrecer, actualizados en tiempo real.');
 
   raiz.innerHTML = `
-    <div class="herramientas" id="filtros">
-      ${director ? `<select id="f-estado" style="width:auto"><option value="todos">Todos los estados</option>${Object.entries(ESTADOS_APTO).map(([k, v]) => `<option value="${k}">${v.txt}</option>`).join('')}</select>` : ''}
+    <div class="herramientas" id="filtros" ${director ? 'hidden' : ''}>
       <select id="f-letra" style="width:auto"><option value="">Todos los tipos</option><option value="A">Tipo A</option><option value="B">Tipo B</option><option value="C">Tipo C</option></select>
       <select id="f-hab" style="width:auto"><option value="">Habitaciones</option><option value="1">1 habitación</option><option value="2">2 habitaciones</option><option value="3">3 habitaciones</option></select>
       <div class="input-prefijo" style="width:150px"><span>m²</span><input id="f-area" type="number" min="0" placeholder="Área mín."></div>
       <div class="input-prefijo" style="width:200px"><span>$</span><input id="f-precio" type="number" min="0" step="10" placeholder="Valor máx. (millones)"></div>
-      <span class="espacio"></span>
-      <select id="f-orden" style="width:auto"><option value="precio">Menor valor</option><option value="-precio">Mayor valor</option><option value="area">Menor área</option><option value="-area">Mayor área</option><option value="numero">Número</option></select>
     </div>
     <div id="resumen" class="muted" style="margin:-4px 0 14px;font-weight:600"></div>
     <div id="cuerpo">${esqueleto(3, 160)}</div>`;
@@ -41,9 +35,7 @@ export async function render(raiz) {
       (!f.hab || a.habitaciones === Number(f.hab)) &&
       (!f.areaMin || Number(a.area_m2) >= Number(f.areaMin)) &&
       (!f.precioMax || valorApto(a) <= Number(f.precioMax) * 1e6));
-    const [signo, campo] = f.orden.startsWith('-') ? [-1, f.orden.slice(1)] : [1, f.orden];
-    const val = (a) => (campo === 'area' ? Number(a.area_m2) : campo === 'numero' ? Number(a.numero) : valorApto(a));
-    return l.sort((a, b) => signo * (val(a) - val(b)));
+    return l.sort((a, b) => valorApto(a) - valorApto(b));
   };
 
   const rasgo = (icono, txt, si = true) => `<span class="rasgo ${si ? '' : 'no'}">${ic(icono)}${txt}</span>`;
@@ -77,7 +69,6 @@ export async function render(raiz) {
 
   function fachada() {
     const pisos = [...new Set(aptos.map((a) => a.piso))].sort((a, b) => b - a);
-    const visibles = new Set(filtrados().map((a) => a.id));
     const cuenta = (e) => aptos.filter((a) => a.estado === e).length;
     const valorDisp = aptos.filter((a) => a.estado === 'disponible').reduce((s, a) => s + valorApto(a), 0);
     return `
@@ -89,8 +80,7 @@ export async function render(raiz) {
             ${['A', 'B', 'C'].map((letra) => {
               const a = aptos.find((x) => x.piso === p && x.tipo_info?.letra === letra);
               return a ? `
-                <button class="unidad ${a.estado}" data-editar="${a.id}" title="${esc(a.tipo)} · ${dinero(valorApto(a))}"
-                  style="${visibles.has(a.id) ? '' : 'opacity:.25'}">${esc(a.numero)}<small>${letra} · ${numero(a.area_m2)} m²</small></button>`
+                <button class="unidad ${a.estado}" data-editar="${a.id}" title="${esc(a.tipo)} · ${dinero(valorApto(a))}">${esc(a.numero)}<small>${letra} · ${numero(a.area_m2)} m²</small></button>`
                 : '<div class="unidad vacia" aria-hidden="true"></div>';
             }).join('')}
           </div>`).join('')}
@@ -119,7 +109,7 @@ export async function render(raiz) {
     const l = filtrados();
     const disp = aptos.filter((a) => a.estado === 'disponible').length;
     $('#resumen', raiz).textContent = director
-      ? `${l.length} de ${aptos.length} unidades · ${disp} disponibles`
+      ? `${aptos.length} unidades · ${disp} disponibles`
       : `${l.length} de ${disp} apartamentos disponibles`;
     $('#cuerpo', raiz).innerHTML = modo === 'fachada' ? fachada()
       : l.length ? `<div class="aptos">${l.map(tarjeta).join('')}</div>`
@@ -137,16 +127,8 @@ export async function render(raiz) {
 
   // Filtros en vivo (HU02-CA3)
   const enlazar = (sel, clave, tipo = 'value') => $(sel, raiz)?.addEventListener('input', (e) => { f[clave] = e.target[tipo]; pintar(); });
-  enlazar('#f-estado', 'estado'); enlazar('#f-letra', 'letra'); enlazar('#f-hab', 'hab');
-  enlazar('#f-area', 'areaMin'); enlazar('#f-precio', 'precioMax'); enlazar('#f-orden', 'orden');
-  $('#modo')?.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-m]');
-    if (!b) return;
-    modo = b.dataset.m;
-    $$('#modo button').forEach((x) => x.classList.toggle('activo', x === b));
-    pintar();
-  });
-  $('#parametros')?.addEventListener('click', modalParametros);
+  enlazar('#f-letra', 'letra'); enlazar('#f-hab', 'hab');
+  enlazar('#f-area', 'areaMin'); enlazar('#f-precio', 'precioMax');
   raiz.addEventListener('click', (e) => {
     const b = e.target.closest('[data-editar]');
     if (b && director) modalEstado(aptos.find((a) => a.id === b.dataset.editar));
@@ -154,10 +136,7 @@ export async function render(raiz) {
 
   // HU03 — modal de cambio de estado
   async function modalEstado(a) {
-    const [clientes, historial] = await Promise.all([
-      sb.from('clientes').select('id,nombre,etapa').neq('etapa', 'no_continua').order('nombre'),
-      sb.from('cambios_estado_apartamento').select('*, usuario:perfiles(nombre), cliente:clientes(nombre)').eq('apartamento_id', a.id).order('fecha', { ascending: false }).limit(6),
-    ]).then((rs) => rs.map(datos));
+    const clientes = datos(await sb.from('clientes').select('id,nombre,etapa').neq('etapa', 'no_continua').order('nombre'));
     let estado = a.estado;
     const m = modal({
       titulo: `Apartamento ${a.numero}`,
@@ -171,10 +150,7 @@ export async function render(raiz) {
           <select id="cliente"><option value="">Selecciona el cliente…</option>
             ${clientes.map((c) => `<option value="${c.id}" ${a.cliente?.id === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>
           <span class="ayuda">El cliente pasará a la etapa “Separó”.</span></div>
-        <div id="aviso"></div>
-        ${historial.length ? `<div class="campo"><label>Historial</label><div class="timeline">${historial.map((h) => `
-          <div class="tl-item"><div>${ESTADOS_APTO[h.estado_anterior]?.txt ?? '—'} → <b>${ESTADOS_APTO[h.estado_nuevo]?.txt}</b>${h.cliente ? ` · ${esc(h.cliente.nombre)}` : ''}</div>
-          <small>${esc(fechaHora(h.fecha))}${h.usuario ? ' · ' + esc(h.usuario.nombre) : ''}</small></div>`).join('')}</div></div>` : ''}`,
+        <div id="aviso"></div>`,
       pie: `<button class="btn" data-cerrar>Cancelar</button><button class="btn primario" id="g">${ic('save')} Guardar cambio</button>`,
     });
     $('#estados', m.el).addEventListener('click', (e) => {
@@ -202,47 +178,6 @@ export async function render(raiz) {
       m.cerrar();
       toast(`Apartamento ${a.numero}: ${ESTADOS_APTO[estado].txt}. Todos los asesores ya lo ven actualizado.`);
       cargar();
-    }));
-  }
-
-  // Parámetros comerciales (RN019, RN021, RN026, RN027) — solo director
-  function modalParametros() {
-    const P = sesion.proyecto;
-    const m = modal({
-      titulo: 'Parámetros de venta',
-      subtitulo: 'Aplican a todas las cotizaciones nuevas del proyecto.',
-      cuerpo: `<form id="f-par" class="fila" novalidate>
-        <div class="fila c2">
-          <div class="campo"><label>Tope de descuento del asesor (%)</label><input name="pct_max_descuento" type="number" min="0" max="30" step="0.5" value="${Number(P.pct_max_descuento)}">
-            <span class="ayuda">Sobre el valor del apartamento. La Dirección no tiene tope.</span></div>
-          <div class="campo"><label>Máximo a financiar (%)</label><input name="pct_max_financiacion" type="number" min="0" max="100" step="1" value="${Number(P.pct_max_financiacion)}">
-            <span class="ayuda">Cuota inicial mínima: ${100 - Number(P.pct_max_financiacion)} %.</span></div>
-        </div>
-        <div class="fila c3">
-          <div class="campo"><label>% a financiar sugerido</label><input name="pct_financiacion_defecto" type="number" min="0" max="100" step="1" value="${Number(P.pct_financiacion_defecto)}"></div>
-          <div class="campo"><label>Separación mínima ($)</label><input name="separacion_minima" type="number" min="0" step="500000" value="${Number(P.separacion_minima)}"></div>
-          <div class="campo"><label>Días para seguimiento</label><input name="dias_seguimiento" type="number" min="1" max="30" value="${P.dias_seguimiento}"></div>
-        </div>
-      </form>`,
-      pie: `<button class="btn" data-cerrar>Cancelar</button><button class="btn primario" id="gp">${ic('save')} Guardar</button>`,
-    });
-    const btn = $('#gp', m.el);
-    btn.addEventListener('click', () => conCarga(btn, async () => {
-      const form = $('#f-par', m.el);
-      const n = (k) => Number(form.elements[k].value);
-      if (!validar(form, [
-        ['pct_max_descuento', (v) => v !== '' && +v >= 0 && +v <= 30, 'Entre 0 y 30 %.'],
-        ['pct_max_financiacion', (v) => v !== '' && +v >= 0 && +v <= 100, 'Entre 0 y 100 %.'],
-        ['pct_financiacion_defecto', (v) => v !== '' && +v >= 0 && +v <= n('pct_max_financiacion'), 'No puede superar el máximo a financiar.'],
-        ['separacion_minima', (v) => v !== '' && +v >= 0, 'Valor inválido.'],
-        ['dias_seguimiento', (v) => +v >= 1 && +v <= 30, 'Entre 1 y 30 días.'],
-      ])) return;
-      const cambios = Object.fromEntries(['pct_max_descuento', 'pct_max_financiacion', 'pct_financiacion_defecto', 'separacion_minima', 'dias_seguimiento'].map((k) => [k, n(k)]));
-      const { data, error } = await sb.from('proyectos').update(cambios).eq('id', P.id).select().single();
-      if (error) return toastError(error);
-      Object.assign(sesion.proyecto, data);
-      m.cerrar();
-      toast('Parámetros de venta actualizados.');
     }));
   }
 

@@ -4,7 +4,6 @@ import {
   $, $$, esc, ic, iconos, modal, toast, toastError, conCarga, validar, opciones, copiar,
   soloDigitos, correoValido, ETAPAS, MOTIVOS, partesBogota, enBogota, hora, diaSemana, fecha, TIPOS_ID,
 } from './ui.js';
-import { enviarConfirmacion } from './correos.js';
 
 // ===================================================================== HU01
 /** Registrar cliente potencial (HU01-CA1, CA3, CA4). */
@@ -267,8 +266,6 @@ export async function modalAgendar({ cliente = null, inicio = null, asesorId = n
           <span class="ayuda">Crea la reunión en Meet y pega aquí el enlace.</span></div>
         <div class="campo" id="c-dir" hidden><label>Dirección <span class="req">*</span></label>
           <input name="direccion" value="${esc(sesion.proyecto?.sala_ventas ?? '')}"></div>
-        <div class="campo"><label>Notas</label><input name="notas" placeholder="opcional"></div>
-        <label class="check"><input type="checkbox" name="confirmar" checked> Enviar confirmación por correo al cliente</label>
       </form>`,
     pie: `<button class="btn" data-cerrar>Cancelar</button><button class="btn primario" id="g">${ic('calendar-check')} Agendar</button>`,
   });
@@ -277,10 +274,8 @@ export async function modalAgendar({ cliente = null, inicio = null, asesorId = n
   const pintarSinCorreo = () => {
     const c = clientes.find((x) => x.id === form.cliente.value);
     $('#sin-correo', m.el).innerHTML = c && !c.correo ? `
-      <div class="alerta warn">${ic('mail-warning')}<div style="flex:1">
-        <b>${esc(c.nombre)}</b> no tiene correo. Es obligatorio para agendar y enviar la confirmación.
-        <div style="display:flex;gap:8px;margin-top:8px"><input id="nuevo-correo" type="email" placeholder="correo@cliente.com" style="background:#fff">
-        <button type="button" class="btn sm" id="guardar-correo" style="height:42px">Guardar correo</button></div></div></div>` : '';
+      <div class="alerta warn">${ic('mail-warning')}<div>
+        <b>${esc(c.nombre)}</b> no tiene correo y es obligatorio para agendar (RN005). Regístralo primero en su ficha → Contacto.</div></div>` : '';
     iconos();
   };
 
@@ -324,16 +319,6 @@ export async function modalAgendar({ cliente = null, inicio = null, asesorId = n
     $('#c-meet', m.el).hidden = modalidad !== 'virtual';
     $('#c-dir', m.el).hidden = modalidad !== 'presencial';
   });
-  m.el.addEventListener('click', async (ev) => {
-    if (ev.target.id !== 'guardar-correo') return;
-    const correo = $('#nuevo-correo', m.el).value.trim().toLowerCase();
-    if (!correoValido(correo)) return toast('Escribe un correo válido.', 'error');
-    const { error } = await sb.from('clientes').update({ correo }).eq('id', form.cliente.value);
-    if (error) return toastError(error);
-    clientes.find((x) => x.id === form.cliente.value).correo = correo;
-    toast('Correo registrado.');
-    pintarSinCorreo();
-  });
 
   const btn = $('#g', m.el);
   btn.addEventListener('click', () => conCarga(btn, async () => {
@@ -353,15 +338,10 @@ export async function modalAgendar({ cliente = null, inicio = null, asesorId = n
       inicio: enBogota(y, mo - 1, d, horaSel).toISOString(), fin: enBogota(y, mo - 1, d, horaSel + 1).toISOString(),
       modalidad, enlace_meet: modalidad === 'virtual' ? form.enlace.value.trim() : null,
       direccion: modalidad === 'presencial' ? form.direccion.value.trim() : null,
-      notas: form.notas.value.trim() || null,
     }).select('*, cliente:clientes(id,nombre,correo)').single();
     if (error) { toastError(error); await pintarFranjas(); return; }              // HU09-CA3
     m.cerrar();
     toast(`Reunión agendada: ${diaSemana(data.inicio)}, ${hora(data.inicio)}.`);
-    if (form.confirmar.checked) {
-      enviarConfirmacion(data).then((r) => toast(`Confirmación enviada a ${r.destino}.`))
-        .catch((e) => toast(`La reunión quedó agendada, pero no se envió la confirmación: ${e.message}`, 'error'));
-    }
     alAgendar?.(data);
   }));
 

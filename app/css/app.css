@@ -10,12 +10,12 @@
   --ink: #1b1924;
   --ink-2: #474353;
   --muted: #787484;
-  --brand: #5a3ecf;
-  --brand-hover: #4b31b8;
-  --brand-soft: #efeafd;
-  --brand-2: #8f72f2;
-  --side: #17151e;
-  --side-2: #221f2c;
+  --brand: #34459b;
+  --brand-hover: #2a3884;
+  --brand-soft: #e8ebf7;
+  --brand-2: #6478c8;
+  --side: #131a30;
+  --side-2: #1e2744;
   --side-ink: #e9e6f3;
   --side-muted: #918ca3;
   --ok: #157a4f;   --ok-soft: #e3f3ea;
@@ -63,7 +63,7 @@ svg.lucide { width: 18px; height: 18px; stroke-width: 2; flex: none; }
 .btn:hover { background: var(--surface-2); text-decoration: none; }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .55; cursor: not-allowed; }
-.btn.primario { background: var(--brand); color: #fff; border-color: var(--brand); box-shadow: 0 6px 16px -8px rgba(90, 62, 207, .7); }
+.btn.primario { background: var(--brand); color: #fff; border-color: var(--brand); box-shadow: 0 6px 16px -8px rgba(52, 69, 155, .7); }
 .btn.primario:hover { background: var(--brand-hover); }
 .btn.fantasma { background: transparent; border-color: transparent; color: var(--ink-2); }
 .btn.fantasma:hover { background: rgba(23, 18, 45, .05); }
@@ -93,7 +93,7 @@ input, select, textarea {
   font: 500 14px var(--font); outline: none; transition: border-color .15s, box-shadow .15s;
 }
 textarea { height: auto; min-height: 84px; padding: 10px 13px; resize: vertical; }
-input:focus, select:focus, textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(90, 62, 207, .14); }
+input:focus, select:focus, textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(52, 69, 155, .14); }
 input.invalido, select.invalido, textarea.invalido { border-color: var(--bad); box-shadow: 0 0 0 4px rgba(180, 35, 24, .12); background: #fffafa; }
 input[type=checkbox], input[type=radio] { width: 17px; height: 17px; accent-color: var(--brand); }
 .input-prefijo { position: relative; }
@@ -121,7 +121,7 @@ input[type=checkbox], input[type=radio] { width: 17px; height: 17px; accent-colo
 .marca { display: flex; align-items: center; gap: 11px; padding: 6px 8px 18px; }
 .marca-logo {
   width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
-  background: linear-gradient(135deg, var(--brand-2), var(--brand)); box-shadow: 0 8px 20px -8px rgba(143, 114, 242, .8);
+  background: linear-gradient(135deg, var(--brand-2), var(--brand)); box-shadow: 0 8px 20px -8px rgba(100, 120, 200, .8);
 }
 .marca-logo svg { width: 22px; height: 22px; }
 .marca b { display: block; font-size: 15px; letter-spacing: -.01em; }
@@ -144,7 +144,7 @@ input[type=checkbox], input[type=radio] { width: 17px; height: 17px; accent-colo
 .nav a.activo .lucide { color: var(--brand-2); }
 .nav a .contador { margin-left: auto; font-size: 11.5px; background: var(--brand); color: #fff; border-radius: 99px; padding: 1px 8px; font-weight: 700; }
 .usuario {
-  display: flex; align-items: center; gap: 10px; padding: 12px 10px 4px; border-top: 1px solid #2b2836; margin-top: 10px;
+  display: flex; align-items: center; gap: 10px; padding: 12px 10px 4px; border-top: 1px solid #2a3352; margin-top: 10px;
 }
 .avatar {
   width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none;
@@ -189,8 +189,8 @@ input[type=checkbox], input[type=radio] { width: 17px; height: 17px; accent-colo
 
 .saludo {
   border-radius: 20px; padding: 26px 28px; color: #fff; position: relative; overflow: hidden;
-  background: radial-gradient(120% 140% at 100% 0%, #8f72f2 0%, #5a3ecf 45%, #2c1f6e 100%);
-  box-shadow: 0 20px 40px -24px rgba(60, 40, 160, .8);
+  background: radial-gradient(120% 140% at 100% 0%, #6478c8 0%, #34459b 45%, #1b2456 100%);
+  box-shadow: 0 20px 40px -24px rgba(30, 40, 110, .8);
 }
 .saludo h1 { font-size: 26px; }
 .saludo p { opacity: .85; margin-top: 4px; }
@@ -310,7 +310,7 @@ table.tabla { width: 100%; border-collapse: collapse; }
 .toast.ok .lucide { color: #5ee6a8; }
 .toast.error { background: #3a1210; }
 .toast.error .lucide { color: #ff8a80; }
-.toast.info .lucide { color: #a99bff; }
+.toast.info .lucide { color: #9fb0ec; }
 .toast.saliendo { opacity: 0; transform: translateY(6px); transition: .2s; }
 
 /* ---------- Alertas en línea ---------- */
@@ -377,7 +377,7 @@ table.tabla { width: 100%; border-collapse: collapse; }
 .agenda .franja.pasada { background: repeating-linear-gradient(-45deg, #faf9f6, #faf9f6 6px, #f3f2ee 6px, #f3f2ee 12px); }
 .cita {
   height: 100%; border-radius: 9px; padding: 7px 9px; font-size: 12.5px; cursor: pointer; overflow: hidden;
-  background: var(--brand-soft); border-left: 3px solid var(--brand); color: #2c1f6e;
+  background: var(--brand-soft); border-left: 3px solid var(--brand); color: #1b2456;
 }
 .cita.presencial { background: #fdf0dc; border-left-color: #d98a1c; color: #5a3500; }
 .cita b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -401,7 +401,7 @@ table.tabla { width: 100%; border-collapse: collapse; }
 .paso.listo .paso-num { background: var(--ok); color: #fff; }
 .paso-cuerpo { flex: 1; min-width: 0; }
 .resumen { position: sticky; top: 92px; overflow: hidden; }
-.resumen .cab-res { padding: 20px; color: #fff; background: radial-gradient(130% 160% at 100% 0%, #8f72f2, #5a3ecf 50%, #2c1f6e); }
+.resumen .cab-res { padding: 20px; color: #fff; background: radial-gradient(130% 160% at 100% 0%, #6478c8, #34459b 50%, #1b2456); }
 .resumen .cab-res small { opacity: .8; font-weight: 600; }
 .resumen .cab-res .total { font-size: 30px; font-weight: 800; letter-spacing: -.03em; margin-top: 4px; }
 .desglose { padding: 8px 20px 4px; }
@@ -420,7 +420,7 @@ table.tabla { width: 100%; border-collapse: collapse; }
   text-align: left; border: 1.5px solid var(--line-2); background: var(--surface); border-radius: 12px; padding: 11px 12px; cursor: pointer; font: inherit;
 }
 .opcion-apto:hover { border-color: var(--brand-2); }
-.opcion-apto.activo { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 0 0 3px rgba(90, 62, 207, .15); }
+.opcion-apto.activo { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 0 0 3px rgba(52, 69, 155, .15); }
 .opcion-apto b { font-size: 16px; }
 .opcion-apto small { display: block; color: var(--muted); font-size: 12px; }
 .opcion-apto .p { font-weight: 750; margin-top: 4px; font-size: 13.5px; }
@@ -471,7 +471,7 @@ table.tabla { width: 100%; border-collapse: collapse; }
 /* ---------- Brochure ---------- */
 .brochure-hero { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 0; overflow: hidden; }
 .brochure-portada {
-  background: linear-gradient(160deg, #2c1f6e, #5a3ecf 55%, #8f72f2); color: #fff; padding: 26px; min-height: 260px;
+  background: linear-gradient(160deg, #1b2456, #34459b 55%, #6478c8); color: #fff; padding: 26px; min-height: 260px;
   display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;
 }
 .brochure-portada b { font-size: 28px; letter-spacing: -.02em; line-height: 1.05; }
@@ -483,7 +483,7 @@ table.tabla { width: 100%; border-collapse: collapse; }
 .login { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 .login-arte {
   position: relative; overflow: hidden; color: #fff; padding: 48px; display: flex; flex-direction: column; justify-content: space-between;
-  background: radial-gradient(120% 120% at 0% 100%, #8f72f2 0%, #5a3ecf 35%, #1e1546 75%, #120d2a 100%);
+  background: radial-gradient(120% 120% at 0% 100%, #6478c8 0%, #34459b 35%, #141c45 75%, #0c1130 100%);
 }
 .login-arte h1 { font-size: 40px; line-height: 1.08; letter-spacing: -.03em; max-width: 480px; }
 .login-arte p { opacity: .8; max-width: 420px; margin-top: 14px; font-size: 15.5px; }
@@ -530,3 +530,25 @@ table.tabla { width: 100%; border-collapse: collapse; }
 @media print {
   .lateral, .barra, .toasts { display: none !important; }
 }
+
+/* ---------- Identidad: logo de Inversiones Más Concreto e imágenes de Ágata Living ---------- */
+.logo-caja { background: #fff; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; }
+.logo-caja .logo-empresa { width: 100%; height: auto; display: block; }
+.lateral .marca { flex-direction: column; align-items: stretch; gap: 6px; padding: 4px 4px 16px; }
+.lateral .marca small { color: var(--side-muted); font-size: 11.5px; text-align: center; letter-spacing: .08em; text-transform: uppercase; }
+.proyecto-foto { width: 38px; height: 38px; border-radius: 9px; object-fit: cover; flex: none; }
+.logo-arranque { width: min(280px, 70vw); height: auto; animation: latir 1.4s ease-in-out infinite; }
+.logo-login { width: min(300px, 100%); height: auto; margin-bottom: 18px; }
+.login-arte {
+  background:
+    linear-gradient(160deg, rgba(12, 17, 48, .55) 0%, rgba(20, 28, 69, .35) 45%, rgba(12, 17, 48, .92) 100%),
+    url('../img/edificio-agata.jpg') center / cover no-repeat;
+}
+.login-proyecto { position: relative; z-index: 1; display: inline-flex; flex-direction: column; align-self: flex-start;
+  background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); backdrop-filter: blur(6px);
+  padding: 10px 16px; border-radius: 12px; }
+.login-proyecto b { font-size: 18px; letter-spacing: -.01em; }
+.login-proyecto small { opacity: .85; }
+.login-arte h1, .login-arte p { text-shadow: 0 2px 18px rgba(0, 0, 0, .45); }
+.brochure-portada { background-size: cover; background-position: center; }
+.arranque { background: #fff; }

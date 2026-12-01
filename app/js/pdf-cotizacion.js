@@ -1,10 +1,20 @@
 // HU05-CA2 — PDF de la cotización con jsPDF (datos tomados del snapshot).
 import { dinero, numero, fecha, FORMAS_PAGO, TIPOS_ID } from './ui.js';
 
-const VIOLETA = [90, 62, 207];
+const VIOLETA = [52, 69, 155];   // azul del logo de Inversiones Más Concreto
 const TINTA = [27, 25, 36];
 const GRIS = [120, 116, 132];
 const LINEA = [232, 229, 222];
+
+// Logo de la empresa para el encabezado (se carga una vez; si falla, el PDF sale sin logo)
+let LOGO = null;
+try {
+  const r = await fetch(new URL('../img/logo-masconcreto.png', import.meta.url));
+  if (r.ok) {
+    const b = await r.blob();
+    LOGO = await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); });
+  }
+} catch { /* sin logo */ }
 
 export const numeroCotizacion = (c) => `${String(c.numero).padStart(4, '0')}-v${c.version}`;
 
@@ -15,19 +25,23 @@ function crear(cot) {
   const P = s.proyecto, A = s.apartamento, C = s.cliente;
   const W = 210, M = 16;
 
-  // Encabezado
+  // Encabezado: logo de la empresa en recuadro blanco + datos de la cotización
   doc.setFillColor(...VIOLETA); doc.rect(0, 0, W, 40, 'F');
-  doc.setFillColor(143, 114, 242); doc.circle(W + 4, -12, 30, 'F');
+  doc.setFillColor(100, 120, 200); doc.circle(W + 4, -12, 30, 'F');
+  if (LOGO) {
+    doc.setFillColor(255, 255, 255); doc.roundedRect(M, 7, 70, 26, 3, 3, 'F');
+    doc.addImage(LOGO, 'PNG', M + 4, 10.5, 62, 18);        // proporción del logo ≈ 3,45 : 1
+  } else {
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+    doc.text('INVERSIONES MÁS CONCRETO S.A.S.', M, 22);
+  }
   doc.setTextColor(255, 255, 255);
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(9);
-  doc.text('INVERSIONES MÁS CONCRETO S.A.S.', M, 13);
-  doc.setFontSize(22); doc.text('Cotización', M, 25);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
+  doc.text('Cotización', W - M, 16, { align: 'right' });
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-  doc.text(`No. ${numeroCotizacion(cot)}  ·  ${fecha(cot.fecha + 'T12:00:00')}`, M, 32);
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
-  doc.text(P.nombre, W - M, 22, { align: 'right' });
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
-  doc.text(P.ciudad, W - M, 28, { align: 'right' });
+  doc.text(`No. ${numeroCotizacion(cot)}  ·  ${fecha(cot.fecha + 'T12:00:00')}`, W - M, 23, { align: 'right' });
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+  doc.text(`${P.nombre} · ${P.ciudad}`, W - M, 31, { align: 'right' });
 
   let y = 50;
   const titulo = (t) => {
@@ -88,7 +102,7 @@ function crear(cot) {
     startY: y, margin: { left: M, right: M }, theme: 'striped',
     headStyles: { fillColor: VIOLETA, fontSize: 9.5 },
     styles: { fontSize: 9.5, cellPadding: 2.4, textColor: TINTA },
-    alternateRowStyles: { fillColor: [247, 245, 252] },
+    alternateRowStyles: { fillColor: [242, 244, 251] },
     columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right', fontStyle: 'bold' } },
     head: [['Plan de pagos', 'Detalle', 'Valor']],
     body: [
@@ -113,7 +127,7 @@ function crear(cot) {
   }
   doc.autoTable({
     startY: y, margin: { left: M, right: M }, theme: 'grid',
-    headStyles: { fillColor: [239, 234, 253], textColor: VIOLETA, fontSize: 9 },
+    headStyles: { fillColor: [232, 235, 247], textColor: VIOLETA, fontSize: 9 },
     styles: { fontSize: 8.8, cellPadding: 1.8, lineColor: LINEA, textColor: TINTA },
     columnStyles: { 0: { cellWidth: 12, halign: 'center' }, 3: { halign: 'right' } },
     head: [['#', 'Fecha estimada', 'Concepto', 'Valor']],

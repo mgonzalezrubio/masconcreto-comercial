@@ -1,18 +1,18 @@
 // Arranque, inicio de sesión, estructura y enrutador de la aplicación.
 import { sb, sesion, datos } from './sb.js';
-import { $, esc, ic, iconos, iniciales, toast, mensajeError, conCarga, edificioSVG } from './ui.js';
+import { $, esc, ic, iconos, iniciales, toast, mensajeError, conCarga } from './ui.js';
 
 const raiz = document.getElementById('raiz');
 
-const LOGO = `<div class="marca-logo"><svg viewBox="0 0 24 24" fill="none"><path d="M5 20V9l7-4 7 4v11h-4.5v-5h-5v5z" fill="#fff"/></svg></div>`;
+const LOGO = `<div class="logo-caja"><img src="img/logo-masconcreto.png" alt="Inversiones Más Concreto S.A.S." class="logo-empresa"></div>`;
 
 // Rutas → módulo de vista. `director: true` = solo Dirección comercial (HU18-CA3).
+// Alcance del sprint 1 (12 HU). La versión completa está en el tag git "app-completa".
+const INICIO = 'clientes';
 const RUTAS = [
-  { ruta: 'inicio',       txt: 'Inicio',        icono: 'layout-dashboard', vista: () => import('./vistas/inicio.js') },
   { ruta: 'clientes',     txt: 'Clientes',      icono: 'users',            vista: () => import('./vistas/clientes.js') },
   { ruta: 'agenda',       txt: 'Agenda',        icono: 'calendar-days',    vista: () => import('./vistas/agenda.js') },
   { ruta: 'inventario',   txt: 'Inventario',    icono: 'building-2',       vista: () => import('./vistas/inventario.js') },
-  { ruta: 'cotizaciones', txt: 'Cotizaciones',  icono: 'file-text',        vista: () => import('./vistas/cotizaciones.js') },
   { ruta: 'brochure',     txt: 'Brochure',      icono: 'book-open',        vista: () => import('./vistas/brochure.js') },
   { ruta: 'usuarios',     txt: 'Usuarios',      icono: 'shield-check',     vista: () => import('./vistas/usuarios.js'), director: true },
 ];
@@ -54,7 +54,7 @@ function pantallaLogin(error = '') {
   raiz.innerHTML = `
   <div class="login">
     <section class="login-arte">
-      <div class="marca">${LOGO}<div><b>Más Concreto</b><small>Gestión comercial</small></div></div>
+      <div class="login-proyecto"><b>Ágata Living</b><small>Sector Velódromo · Medellín</small></div>
       <div style="position:relative;z-index:1">
         <h1>Del primer mensaje a la separación, sin perder un cliente.</h1>
         <p>Registra clientes, agenda reuniones sin cruces, consulta el inventario en vivo y genera cotizaciones con plan de pagos en segundos.</p>
@@ -64,11 +64,11 @@ function pantallaLogin(error = '') {
         <div>${ic('calculator')} Plan de pagos exacto</div>
         <div>${ic('mail')} Cotización al correo</div>
       </div>
-      ${edificioSVG('edificios')}
     </section>
     <section class="login-form">
       <form id="form-login" novalidate>
         <div>
+          <img src="img/logo-masconcreto.png" alt="Inversiones Más Concreto S.A.S." class="logo-login">
           <h2>Bienvenido</h2>
           <p class="muted" style="margin-top:4px">Ingresa con la cuenta que te asignó la Dirección comercial.</p>
         </div>
@@ -111,8 +111,8 @@ function pantallaApp() {
   raiz.innerHTML = `
   <div class="app" id="app">
     <aside class="lateral">
-      <div class="marca">${LOGO}<div><b>Más Concreto</b><small>Gestión comercial</small></div></div>
-      <div class="proyecto-chip"><span class="punto"></span><div><b>${esc(sesion.proyecto?.nombre ?? 'Sin proyecto')}</b><small>En venta · ${esc(sesion.proyecto?.ciudad ?? '')}</small></div></div>
+      <div class="marca">${LOGO}<small>Gestión comercial</small></div>
+      <div class="proyecto-chip"><img src="img/fachada-agata.jpg" alt="Fachada de Ágata Living" class="proyecto-foto"><div><b>${esc(sesion.proyecto?.nombre ?? 'Sin proyecto')}</b><small>En venta · ${esc(sesion.proyecto?.ciudad ?? '')}</small></div></div>
       <nav class="nav">
         <div class="nav-titulo">Comercial</div>
         ${navItems.filter((r) => !r.director).map((r) => `<a href="#/${r.ruta}" data-ruta="${r.ruta}">${ic(r.icono)}<span>${r.txt}</span></a>`).join('')}
@@ -164,20 +164,20 @@ function leerHash() {
 async function enrutar() {
   if (!sesion.perfil || !$('#vista')) return;
   const { partes, params } = leerHash();
-  let base = partes[0] || 'inicio';
+  let base = partes[0] || INICIO;
   let cargar;
   if (base === 'clientes' && partes[1]) { cargar = OCULTAS.cliente; params.id = partes[1]; }
   else if (base === 'cotizar') cargar = OCULTAS.cotizar;
   else {
     const r = RUTAS.find((x) => x.ruta === base);
-    if (!r) return ir('inicio');
+    if (!r) return ir(INICIO);
     if (r.director && !sesion.esDirector) {            // HU18-CA3
       toast('Esa sección es solo para la Dirección comercial.', 'error');
-      return ir('inicio');
+      return ir(INICIO);
     }
     cargar = r.vista;
   }
-  document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('activo', a.dataset.ruta === base || (base === 'cotizar' && a.dataset.ruta === 'cotizaciones')));
+  document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('activo', a.dataset.ruta === base || (base === 'cotizar' && a.dataset.ruta === 'clientes')));
   limpiarVista?.(); limpiarVista = null;
   // Contenedor nuevo en cada navegación: así no se acumulan listeners entre vistas.
   const viejo = $('#vista');
